@@ -88,7 +88,7 @@ Below 901px wide the site is the phone layout (the `max-desk:` classes). The com
 - Bridal is a row you swipe, with a gold line under it that shows how far along you are.
 - Small links answer a finger over a larger area than they show (the `tap` class in `src/index.css`).
 - On the narrowest phones the booking form's two short fields stack, and the footer's links sit above the copyright line.
-- Held sideways (the `short:` classes), each bridal look has its words beside it and the photoshoot prints sit four across, so a whole picture fits the screen.
+- Held sideways (the `short:` classes), the tagline moves to the two corners of the first screen, the menu sits in two columns under the bar, each bridal look has its words beside it and the photoshoot prints sit four across, so a whole picture fits the screen.
 
 The largest phones are wider than 900px when held sideways. They get the computer layout, with the touch behaviour above.
 
