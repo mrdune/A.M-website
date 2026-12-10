@@ -1,6 +1,6 @@
 /* Small pieces used by more than one section. */
 import { useEffect, useRef } from 'react';
-import { S, docTop, fine, onFrame, onLayout, reduced } from '../motion/engine.js';
+import { S, clamp, docTop, fine, onFrame, onLayout, reduced, touch } from '../motion/engine.js';
 
 /* Joins class names, skipping anything false: cx('a', open && 'b') */
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
@@ -106,9 +106,31 @@ export function useRise() {
   return ref;
 }
 
+/* Gold foil catches the light. On a computer its highlight follows the pointer (the engine does that for
+   the whole page). A touch screen has no pointer, so there the highlight crosses a heading as the heading
+   travels up the screen: at the right as it arrives at the foot, at the left as it leaves at the top. */
+export function useSheen(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !touch || reduced) return;
+    let top = 0, height = 0, was = -1;
+    const offLayout = onLayout(() => { top = docTop(el); height = el.offsetHeight; });
+    const offFrame = onFrame(({ H, scrollY }) => {
+      const y = top - scrollY;
+      if (y > H || y + height < 0) return;   // off screen
+      const mx = .75 - clamp((y + height / 2) / H) * .6;
+      if (Math.abs(mx - was) < .004) return;
+      was = mx;
+      el.style.setProperty('--mx', mx.toFixed(3));
+    });
+    return () => { offLayout(); offFrame(); };
+  }, []);
+}
+
 /* A section's big gold heading. Each use sets its own size. */
 export function Chapter({ id, className, children }) {
   const ref = useRise();
+  useSheen(ref);
   return <h2 ref={ref} id={id} className={cx('foil pb-[.12em] font-light', className)}>{children}</h2>;
 }
 

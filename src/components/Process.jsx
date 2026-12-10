@@ -10,9 +10,14 @@ export default function Process() {
   useEffect(() => {
     if (reduced) return;
     const el = list.current;
-    let top = 0, height = 0;
+    let top = 0, height = 0, was = -1;
     const offLayout = onLayout(() => { top = docTop(el); height = el.offsetHeight; });
-    const offFrame = onFrame(() => { el.style.setProperty('--sp', through(top, height, .85, .55).toFixed(3)); });
+    const offFrame = onFrame(() => {
+      const sp = through(top, height, .85, .55);
+      if (sp === was) return;
+      was = sp;
+      el.style.setProperty('--sp', sp.toFixed(3));
+    });
     return () => { offLayout(); offFrame(); };
   }, []);
 

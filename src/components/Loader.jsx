@@ -54,8 +54,8 @@ export default function Loader() {
 
     const offSize = onSize(() => {
       if (S.left) return;
-      const key = S.W + 'x' + S.HS;   // redrawing restarts the drawing, so only when the size really changed
-      setRings(was => was && was.key === key ? was : { key, W: S.W, HS: S.HS, r0: S.r0, step: ringStep(), n: ringCount() });
+      const key = [S.W, S.HS, S.r0, S.cy].join('x');   // redrawing restarts the drawing, so only when the size really changed
+      setRings(was => was && was.key === key ? was : { key, W: S.W, HS: S.HS, r0: S.r0, cy: S.cy, step: ringStep(), n: ringCount() });
     });
 
     function leave() {
@@ -90,7 +90,8 @@ export default function Loader() {
   if (gone) return null;
   return (
     <div id="loader" ref={el} aria-hidden="true">
-      <svg className="ld-diamonds" viewBox={rings ? `${-rings.W / 2} ${-rings.HS / 2} ${rings.W} ${rings.HS}` : undefined}>
+      {/* drawn around the diamond's centre, which is rings.cy down the screen: the middle, or a little above it on a short phone */}
+      <svg className="ld-diamonds" viewBox={rings ? `${-rings.W / 2} ${-rings.cy} ${rings.W} ${rings.HS}` : undefined}>
         {rings && (
           <g key={rings.key}>
             {Array.from({ length: rings.n }, (_, k) => (

@@ -4,7 +4,7 @@
    runs sideways, and runs faster the faster you scroll. */
 import { Fragment, useEffect, useRef } from 'react';
 import { FILM } from '../content.js';
-import { clamp, docTop, lerp, onFrame, onLayout, reduced } from '../motion/engine.js';
+import { clamp, docTop, lerp, onFrame, onLayout, reduced, touch } from '../motion/engine.js';
 import { Chapter, LEDE, cx } from './ui.jsx';
 
 /* --o is how lit a credit is (1 at eye level); the dimmer it is, the further it sits to the right */
@@ -17,9 +17,10 @@ export default function Film() {
   useEffect(() => {
     if (reduced) return;
     const credits = rows.current, track = strip.current;
-    let mids = [], x = 0, half = 1;
+    let mids = [], x = 0, half = 1, stripTop = 0, stripH = 0;
     const offLayout = onLayout(() => {
       mids = credits.map(row => docTop(row) + row.offsetHeight / 2);
+      stripTop = docTop(track); stripH = track.offsetHeight;
       // the strip holds its items twice; half its width is one full set
       half = Math.max(1, track.scrollWidth / 2 + parseFloat(getComputedStyle(track).columnGap || 0) / 2);
     });
@@ -31,6 +32,10 @@ export default function Film() {
       });
       x -= .7 + Math.abs(vel) * .35;   // scroll speed pushes the strip along
       if (-x >= half) x += half;
+      // On a phone the strip keeps running while it is out of sight, but nothing is written to the page: one
+      // less thing to do in every frame. (A computer is left writing it, so its text is drawn exactly as before.)
+      const y = stripTop - scrollY;
+      if (touch && (y > H + 200 || y + stripH < -200)) return;
       track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
     });
     return () => { offLayout(); offFrame(); };

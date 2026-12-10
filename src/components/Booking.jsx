@@ -2,11 +2,14 @@
 
    The card tilts in the hand as the pointer moves over it (and holds still while someone is typing).
    The form has no server behind it: it opens the visitor's email app with the request written out,
-   addressed to CONTACT.email in content.js. */
+   addressed to CONTACT.email in content.js.
+
+   On a phone the card lies flat, the two short fields stack, and the keyboard's return key steps
+   from one field to the next. */
 import { useEffect, useRef, useState } from 'react';
 import { BOOKING, CONTACT } from '../content.js';
-import { fine, reduced } from '../motion/engine.js';
-import { Button, Lotus, cx, useRise } from './ui.jsx';
+import { fine, reduced, touch } from '../motion/engine.js';
+import { Button, Lotus, cx, useRise, useSheen } from './ui.jsx';
 
 /* what the form must have, and how to ask for it */
 const NEEDED = { name: 'your name', phone: 'a phone or WhatsApp number', occasion: 'the occasion', date: 'the date' };
@@ -18,15 +21,20 @@ const LINE_AFTER = 'after:h-px after:flex-1 after:bg-line max-desk:before:h-px m
 
 const LABEL = 'grid gap-0.5';
 const LABEL_TEXT = 'text-[17px] text-mute';
-/* a field is one line under its label; the line turns pale gold in use and red when it was left empty */
+/* a field is one line under its label; the line turns pale gold in use and red when it was left empty.
+   On a phone the form is centred like the rest of the card: labels, what is typed, the button and its message.
+   (The choice and the date are drawn by the browser; index.css puts those two on the centre line.) */
 const FIELD = cx(
   'w-full border-b border-line pt-1.5 pb-[9px] text-[21px] text-bone [transition:border-color_.3s]',
   'focus:border-champagne focus:outline-none aria-invalid:not-focus:border-alert',
+  'max-desk:text-center',
 );
-const CONTACT_LINK = '[transition:color_.3s] hover:text-champagne';
+/* on a phone the three links sit 10px apart, and each answers a finger across its own line and half of each gap */
+const CONTACT_LINK = 'tap [--tap:-5px_-12px] [transition:color_.3s] hover:text-champagne touch:active:text-champagne';
 
 export default function Booking() {
   const title = useRise();
+  useSheen(title);
   const card = useRef(null), form = useRef(null);
   const [checked, setChecked] = useState({});   // after a try at sending: for each needed field, true if it was empty
   const [message, setMessage] = useState('');
@@ -71,6 +79,13 @@ export default function Booking() {
     const { name } = e.target;
     setChecked(was => { if (!(name in was)) return was; const { [name]: _, ...rest } = was; return rest; });
   };
+  /* On a phone's keyboard the return key reads "next" on the first two fields. This makes it do that,
+     rather than send a form that is still half empty. A computer's Enter key is left as it was. */
+  const onward = e => {
+    if (!touch || e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    form.current.elements[e.target.name === 'name' ? 'phone' : 'occasion'].focus();
+  };
   /* for a needed field: its name, and whether it was found empty */
   const need = name => ({ name, required: true, 'aria-invalid': name in checked ? checked[name] : undefined });
 
@@ -93,14 +108,17 @@ export default function Booking() {
         <h2
           ref={title}
           id="book-title"
-          className="foil pl-[.14em] text-[length:clamp(40px,8vw,140px)] leading-none font-medium tracking-[.14em] uppercase max-desk:pl-[.06em] max-desk:tracking-[.06em]"
+          className={cx(
+            'foil pl-[.14em] text-[length:clamp(40px,8vw,140px)] leading-none font-medium tracking-[.14em] uppercase max-desk:pl-[.06em] max-desk:tracking-[.06em]',
+            'max-desk:text-[length:max(min(10.4vw,40px),8vw)]',   // a little smaller on the narrowest phones, so the three words stay on one line
+          )}
         >
           Book a date
         </h2>
-        <p className="mt-2.5 text-[length:clamp(20px,1.8vw,30px)] text-gold"><em>{BOOKING.sub}</em></p>
+        <p className="mt-2.5 text-[length:clamp(20px,1.8vw,30px)] text-gold max-desk:text-balance"><em>{BOOKING.sub}</em></p>
 
         <div className="mt-[clamp(40px,7vh,84px)] grid grid-cols-[1fr_auto_1.25fr] items-center gap-[clamp(28px,4vw,70px)] max-desk:grid-cols-[1fr]">
-          <div className="grid justify-items-end gap-2 text-right text-[length:clamp(22px,1.9vw,30px)] max-desk:justify-items-center max-desk:text-center">
+          <div className="grid justify-items-end gap-2 text-right text-[length:clamp(22px,1.9vw,30px)] max-desk:justify-items-center max-desk:gap-2.5 max-desk:text-center">
             <h3 className={cx(HEAD, LINE_BEFORE, 'w-full')}>Contact</h3>
             <a href={`tel:${CONTACT.tel}`} className={CONTACT_LINK}>{CONTACT.phone}</a>
             <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={CONTACT_LINK}>{CONTACT.instagram}</a>
@@ -116,17 +134,18 @@ export default function Booking() {
             </div>
           </div>
 
-          <form ref={form} className="form grid gap-4 text-left" noValidate onSubmit={send} onInput={retry}>
+          <form ref={form} className="form grid gap-4 text-left max-desk:text-center" noValidate onSubmit={send} onInput={retry}>
             <h3 className={cx(HEAD, LINE_AFTER)}>Request a date</h3>
             <label className={LABEL}>
               <span className={LABEL_TEXT}>Your name</span>
-              <input {...need('name')} autoComplete="name" className={FIELD} />
+              <input {...need('name')} autoComplete="name" autoCapitalize="words" enterKeyHint="next" onKeyDown={onward} className={FIELD} />
             </label>
             <label className={LABEL}>
               <span className={LABEL_TEXT}>Phone or WhatsApp</span>
-              <input {...need('phone')} type="tel" autoComplete="tel" className={FIELD} />
+              <input {...need('phone')} type="tel" autoComplete="tel" enterKeyHint="next" onKeyDown={onward} className={FIELD} />
             </label>
-            <div className="grid grid-cols-[1fr_1fr] gap-[22px]">
+            {/* side by side, or one above the other where a phone is too narrow to show a whole occasion */}
+            <div className="grid grid-cols-[1fr_1fr] gap-[22px] max-[480px]:grid-cols-[1fr] max-[480px]:gap-4">
               <label className={LABEL}>
                 <span className={LABEL_TEXT}>Occasion</span>
                 <select {...need('occasion')} defaultValue="" className={cx(FIELD, '[&_option]:bg-panel [&_option]:text-bone')}>
@@ -143,7 +162,7 @@ export default function Booking() {
               <span className={LABEL_TEXT}>Anything we should know</span>
               <textarea name="msg" rows="2" className={FIELD} />
             </label>
-            <Button gold type="submit" className="mt-2 justify-self-start">Request this date</Button>
+            <Button gold type="submit" className="mt-2 justify-self-start max-desk:justify-self-center">Request this date</Button>
             <p className="form-msg min-h-[1.5em] text-[18px] text-champagne italic" role="status" aria-live="polite">{message}</p>
           </form>
         </div>

@@ -65,7 +65,7 @@ export default function Nav() {
           'loading:opacity-0 ready:animate-arrive',
         )}
       >
-        <a href="#top" aria-label="Aisha Makeover, back to top" className="mr-auto flex items-center gap-3 font-caps text-[14px] tracking-[.42em] text-champagne uppercase">
+        <a href="#top" aria-label="Aisha Makeover, back to top" className="tap mr-auto flex items-center gap-3 font-caps text-[14px] tracking-[.42em] text-champagne uppercase">
           <Lotus className="w-[30px]" />
           <span>Aisha</span>
         </a>
@@ -86,18 +86,22 @@ export default function Nav() {
         </button>
       </header>
 
+      {/* touch-action: a swipe on the open menu does not scroll the page behind it (pinching to zoom still works) */}
       <div
         id="menu"
         aria-hidden={!open}
         className={cx(
-          'menu fixed inset-0 z-45 flex flex-col justify-center gap-2.5 bg-ink px-7',
+          'menu fixed inset-0 z-45 flex touch-pinch-zoom flex-col justify-center gap-2.5 overscroll-contain bg-ink px-7',
+          // a phone held sideways has no room for five lines under the bar: two columns, three and two
+          'short:grid short:grid-flow-col short:grid-rows-[repeat(3,auto)] short:content-center short:justify-start short:gap-x-[9vw] short:pt-[66px] short:pb-3.5',
           open
             ? 'visible [clip-path:polygon(50%_-60%,160%_50%,50%_160%,-60%_50%)] [transition:clip-path_.8s_var(--ease-lux)]'
             : 'invisible [clip-path:polygon(50%_50%,50%_50%,50%_50%,50%_50%)] [transition:clip-path_.8s_var(--ease-lux),visibility_0s_.8s]',
         )}
       >
         {[...NAV, { href: '#book', label: 'Book a date' }].map(link => (
-          <a key={link.href} href={link.href} className="text-[44px] leading-[1.25] font-light text-champagne">{link.label}</a>
+          // the size follows the screen's height, so all five fit on a short screen; a pressed link turns gold
+          <a key={link.href} href={link.href} className="text-[length:clamp(24px,9vh,44px)] leading-[1.25] font-light text-champagne [transition:color_.2s] short:text-[length:clamp(24px,min(13svh,7vw),44px)] touch:active:text-gold">{link.label}</a>
         ))}
       </div>
     </>

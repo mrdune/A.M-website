@@ -41,8 +41,19 @@
 @custom-variant ready (&:where(.is-ready *));
 /* inside the bridal section while it is pinned and scroll walks it sideways: pinned:flex */
 @custom-variant pinned (&:where(.is-pinned *));
-/* hover styles apply wherever the browser reports a hover, phones included, as in the first build of the site */
-@custom-variant hover (&:hover);
+/* hover: is Tailwind's own, so it applies only where the device can hover. A finger cannot: a tapped link
+   would keep its hover look until the next tap. touch: is for those devices, e.g. touch:active:text-gold */
+@custom-variant touch {
+  @media (hover: none), (pointer: coarse) { @slot; }
+}
+/* inside the bridal section while its looks are a row you swipe, and a line under it keeps your place: swipe:block */
+@custom-variant swipe (&:where(.is-swipe *));
+/* A phone held sideways: wide, and too short for anything tall. short:grid-cols-4
+   The largest phones are wider than 900px that way round and get the computer's layout, so a touch
+   screen counts at any width. A short window on a computer is left as it was. */
+@custom-variant short {
+  @media (orientation: landscape) and (height < 600px) and (width < 901px), (orientation: landscape) and (height < 600px) and (pointer: coarse) { @slot; }
+}
 
 /* the page's measure: a centred column with a fluid margin */
 @utility measure {
@@ -50,13 +61,37 @@
   margin-inline: auto;
 }
 
+/* A larger area to press for a small link, on touch screens only; nothing moves. It reaches 11px above and
+   below the link and 12px to each side. Where links sit closer than that, say how far: [--tap:-5px_-12px] */
+@utility tap {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after { content: ""; position: absolute; inset: var(--tap, -11px -12px); }
+  }
+}
+
 @layer base {
   :root {
     --r0: 30vh;                          /* radius of the card's diamond; set by the motion engine */
-    --mx: .5;                            /* where the foil highlight sits; follows the pointer */
+    --mx: .5;                            /* where the foil highlight sits; follows the pointer, or the scroll on a touch screen */
     --gutter: clamp(24px, 7vw, 140px);
+    /* A phone's browser hides its bars as you scroll, so the screen has two heights. 100vh is the taller one,
+       with the bars gone; 100svh the shorter, with them showing. --bar is the difference: what the bars cover
+       when the page first opens. It is 0 on a computer. */
+    --cy: 50vh;                          /* the diamond's centre, measured from the top of the screen; set by the motion engine */
+    --cyd: 0px;                          /* how far that is from the middle of the taller screen */
+    --bar: 0px;
   }
-  html { background: var(--color-ink); color-scheme: dark; scrollbar-color: #5c4a1f var(--color-ink); -webkit-text-size-adjust: 100%; }
+  @supports (height: 100svh) {
+    :root { --cy: 50svh; --bar: calc(100vh - 100svh); }
+  }
+  /* an upright screen, before the script has measured it (or with no script at all): the diamond fits the
+     width, and leaves room for the tagline under it */
+  @media (orientation: portrait) {
+    :root { --r0: min(30vh, 44vw); }
+    @supports (height: 100svh) { :root { --r0: min(30vh, 44vw, 50svh - 155px); } }
+  }
+  html { background: var(--color-ink); color-scheme: dark; scrollbar-color: #5c4a1f var(--color-ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   body { font-family: var(--font-serif); font-size: clamp(18px, 1.25vw, 22px); line-height: 1.55; color: var(--color-bone); background: var(--color-ink); -webkit-font-smoothing: antialiased; }
   body.menu-open { overflow: hidden; }
   @supports not (overflow: clip) { body { overflow-x: hidden; } }
@@ -110,8 +145,17 @@
   button.btn { line-height: normal; }
   .btn > span { position: relative; z-index: 1; }
   .btn::before { content: ""; position: absolute; left: 50%; top: 50%; width: 120%; aspect-ratio: 1; background: var(--color-gold); transform: translate(-50%,-50%) rotate(45deg) scale(0); transition: transform .6s var(--ease-lux); }
-  .btn:hover, .btn:focus-visible { color: var(--color-ink); }
-  .btn:hover::before, .btn:focus-visible::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); }
+  .btn:focus-visible { color: var(--color-ink); }
+  .btn:focus-visible::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); }
+  @media (hover: hover) {
+    .btn:hover { color: var(--color-ink); }
+    .btn:hover::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); }
+  }
+  /* under a finger the diamond blooms while the button is pressed, quickly, and drains when it is let go */
+  @media (hover: none), (pointer: coarse) {
+    .btn:active { color: var(--color-ink); transition-duration: .2s; }
+    .btn:active::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); transition-duration: .25s; }
+  }
   .btn-gold { background: rgba(224,182,74,.08); }
 
   /* ---------- the wordmark, shared by the loader and the hero so one dissolves into the other ---------- */
@@ -120,18 +164,23 @@
   .mark-word { display: block; font-size: calc(var(--r0) * .31); font-weight: 500; line-height: 1; letter-spacing: .2em; padding: .04em 0 .04em .2em; }
   .mark-rule { display: block; width: calc(var(--r0) * .52); height: 1px; position: relative; background: var(--color-gold); }
   .mark-rule i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: var(--color-gold); transform: rotate(45deg); }
-  .mark-sub { display: block; font-family: var(--font-caps); font-size: calc(var(--r0) * .066); letter-spacing: .62em; padding-left: .62em; text-transform: uppercase; color: var(--color-bone); }
+  .mark-sub { display: block; font-family: var(--font-caps); font-size: max(calc(var(--r0) * .066), 10px); letter-spacing: .62em; padding-left: .62em; text-transform: uppercase; color: var(--color-bone); }
+
+  /* ---------- the stage: the part of the hero that is on screen while a phone's browser bars are showing.
+     The hero and the loader measure from it, so they agree whichever way the bars are. ---------- */
+  .stage { height: 100vh; height: 100svh; }
 
   /* ---------- loader: draws the front of the card ---------- */
   #loader { position: fixed; inset: 0; z-index: 100; background: var(--color-ink); }
   .ld-diamonds, .ld-mark { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; }
-  .ld-mark { place-content: center; }
+  /* the mark is centred on the diamond, which on a short phone sits a little above the middle */
+  .ld-mark { place-content: center; height: calc(var(--cy) * 2); }
   .ld-diamonds path { fill: none; stroke: var(--color-gold); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ld-draw 1.6s var(--ease-lux) forwards; animation-delay: calc(.2s + var(--i, 0) * .04s); }
   /* the card's diamond is the progress bar: a faint outline, traced in gold as the page loads */
   .ld-diamonds path.core-track { stroke-dasharray: none; stroke-dashoffset: 0; stroke-opacity: .3; fill: var(--color-panel); fill-opacity: 0; animation: ld-fill 1.6s .2s ease forwards; }
   .ld-diamonds path.core { stroke-width: 2; stroke-linecap: square; animation: none; stroke-dashoffset: calc(1 - var(--load, 0)); }
   /* a glint rides the tip of the line */
-  .ld-spark { position: absolute; left: 50%; top: 50vh; top: 50svh; width: 8px; height: 8px; margin: -4px; background: #fff6d8; box-shadow: 0 0 10px 2px rgba(246,226,160,.9), 0 0 28px 7px rgba(224,182,74,.45); will-change: transform; transition: opacity .45s; }
+  .ld-spark { position: absolute; left: 50%; top: var(--cy); width: 8px; height: 8px; margin: -4px; background: #fff6d8; box-shadow: 0 0 10px 2px rgba(246,226,160,.9), 0 0 28px 7px rgba(224,182,74,.45); will-change: transform; transition: opacity .45s; }
   #loader:not(.is-run) .ld-spark { visibility: hidden; }   /* until the script has placed it */
   #loader.is-done .ld-spark { opacity: 0; }
   #loader.is-done .core { stroke-dasharray: none; }
@@ -184,6 +233,25 @@
   .float-img { position: fixed; left: 0; top: 0; width: clamp(220px, 22vw, 340px); aspect-ratio: 3/4; z-index: 20; pointer-events: none; opacity: 0; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); transition: opacity .4s, clip-path .7s var(--ease-lux); will-change: transform; }
   .float-img.is-on { opacity: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   @media (width < 901px) { .float-img { display: none; } }
+
+  /* ---------- the booking form on a phone: every field on the card's centre line ----------
+     Labels, typed words, the button and its message are centred with utilities in Booking.jsx.
+     These rules are for the two fields each browser draws its own way. */
+  @media (width < 901px) {
+    /* The choice. A browser's own arrow takes a different width in each browser, which would push the words
+       off centre, so the arrow is drawn here and the words get the same room on both sides.
+       (Safari centres a choice only by text-align-last.) */
+    .form select {
+      -webkit-appearance: none; appearance: none; padding-inline: 22px; text-align-last: center;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ece5d4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6.5l4.5-5'/%3E%3C/svg%3E") no-repeat right 2px center / 12px 8px;
+    }
+    /* The date, as Chrome on a computer draws it: day, month and year fields, then a calendar button
+       (1em wide, 2px of padding each side). The fields are centred on the whole line, not on what the button leaves. */
+    .form input[type="date"]::-webkit-datetime-edit { justify-content: center; padding-inline-start: calc(1em + 4px); }
+    /* The date, as Android and iPhone draw it: one value. Android keeps 24px on the right for its arrow, so the
+       left gets the same. A rule of its own, because browsers without this part would drop the rule above with it. */
+    .form input[type="date"]::-webkit-date-and-time-value { flex: 1; margin: 1px 24px; text-align: center; }
+  }
 }
 
 @keyframes ld-draw { to { stroke-dashoffset: 0 } }

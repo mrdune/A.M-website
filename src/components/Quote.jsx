@@ -11,10 +11,12 @@ export default function Quote() {
   useEffect(() => {
     if (reduced) return;
     const el = text.current, words = [...el.querySelectorAll('span')];
-    let top = 0, height = 0;
+    let top = 0, height = 0, was = -1;
     const offLayout = onLayout(() => { top = docTop(el); height = el.offsetHeight; });
     const offFrame = onFrame(() => {
       const q = through(top, height, .9, .45) * (words.length + 2);
+      if (q === was) return;   // nothing moved: most frames, the quote is off screen
+      was = q;
       words.forEach((word, i) => word.style.setProperty('--o', lerp(.16, 1, clamp(q - i)).toFixed(2)));
     });
     return () => { offLayout(); offFrame(); };
