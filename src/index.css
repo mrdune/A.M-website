@@ -233,6 +233,25 @@
   .float-img { position: fixed; left: 0; top: 0; width: clamp(220px, 22vw, 340px); aspect-ratio: 3/4; z-index: 20; pointer-events: none; opacity: 0; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); transition: opacity .4s, clip-path .7s var(--ease-lux); will-change: transform; }
   .float-img.is-on { opacity: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   @media (width < 901px) { .float-img { display: none; } }
+
+  /* ---------- the booking form on a phone: every field on the card's centre line ----------
+     Labels, typed words, the button and its message are centred with utilities in Booking.jsx.
+     These rules are for the two fields each browser draws its own way. */
+  @media (width < 901px) {
+    /* The choice. A browser's own arrow takes a different width in each browser, which would push the words
+       off centre, so the arrow is drawn here and the words get the same room on both sides.
+       (Safari centres a choice only by text-align-last.) */
+    .form select {
+      -webkit-appearance: none; appearance: none; padding-inline: 22px; text-align-last: center;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ece5d4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6.5l4.5-5'/%3E%3C/svg%3E") no-repeat right 2px center / 12px 8px;
+    }
+    /* The date, as Chrome on a computer draws it: day, month and year fields, then a calendar button
+       (1em wide, 2px of padding each side). The fields are centred on the whole line, not on what the button leaves. */
+    .form input[type="date"]::-webkit-datetime-edit { justify-content: center; padding-inline-start: calc(1em + 4px); }
+    /* The date, as Android and iPhone draw it: one value. Android keeps 24px on the right for its arrow, so the
+       left gets the same. A rule of its own, because browsers without this part would drop the rule above with it. */
+    .form input[type="date"]::-webkit-date-and-time-value { flex: 1; margin: 1px 24px; text-align: center; }
+  }
 }
 
 @keyframes ld-draw { to { stroke-dashoffset: 0 } }

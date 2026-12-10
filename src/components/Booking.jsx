@@ -21,10 +21,13 @@ const LINE_AFTER = 'after:h-px after:flex-1 after:bg-line max-desk:before:h-px m
 
 const LABEL = 'grid gap-0.5';
 const LABEL_TEXT = 'text-[17px] text-mute';
-/* a field is one line under its label; the line turns pale gold in use and red when it was left empty */
+/* a field is one line under its label; the line turns pale gold in use and red when it was left empty.
+   On a phone the form is centred like the rest of the card: labels, what is typed, the button and its message.
+   (The choice and the date are drawn by the browser; index.css puts those two on the centre line.) */
 const FIELD = cx(
   'w-full border-b border-line pt-1.5 pb-[9px] text-[21px] text-bone [transition:border-color_.3s]',
   'focus:border-champagne focus:outline-none aria-invalid:not-focus:border-alert',
+  'max-desk:text-center',
 );
 /* on a phone the three links sit 10px apart, and each answers a finger across its own line and half of each gap */
 const CONTACT_LINK = 'tap [--tap:-5px_-12px] [transition:color_.3s] hover:text-champagne touch:active:text-champagne';
@@ -131,7 +134,7 @@ export default function Booking() {
             </div>
           </div>
 
-          <form ref={form} className="form grid gap-4 text-left" noValidate onSubmit={send} onInput={retry}>
+          <form ref={form} className="form grid gap-4 text-left max-desk:text-center" noValidate onSubmit={send} onInput={retry}>
             <h3 className={cx(HEAD, LINE_AFTER)}>Request a date</h3>
             <label className={LABEL}>
               <span className={LABEL_TEXT}>Your name</span>
@@ -159,7 +162,7 @@ export default function Booking() {
               <span className={LABEL_TEXT}>Anything we should know</span>
               <textarea name="msg" rows="2" className={FIELD} />
             </label>
-            <Button gold type="submit" className="mt-2 justify-self-start">Request this date</Button>
+            <Button gold type="submit" className="mt-2 justify-self-start max-desk:justify-self-center">Request this date</Button>
             <p className="form-msg min-h-[1.5em] text-[18px] text-champagne italic" role="status" aria-live="polite">{message}</p>
           </form>
         </div>
