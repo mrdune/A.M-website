@@ -35,7 +35,7 @@ To put the site online, upload the contents of `dist/` to any web host. It is pl
 
 ## Photographs
 
-**The photos in `public/photos/` are samples.** They are there to show the design with pictures in it and are not the artist's work. Replace every one with her own before the site goes live.
+**The photos in `public/photos/` are samples.** They are there to show the design with pictures in it and are not the artist's work. Replace every one with the artist's own before the site goes live.
 
 To replace a picture, save the new one over the old file with the same name and run `npm run build`. Pictures are WebP. Each is cropped to fill its frame, so supply the shape given here and keep the face away from the edges.
 
@@ -78,6 +78,19 @@ There is no animation library. `src/motion/engine.js` runs one loop per frame, r
 A library such as Motion or GSAP can be added later with one `npm install` if a section needs it.
 
 People who have asked their device for reduced motion get a much shorter loading screen and the same page without the pinned bridal walk, parallax, pointer effects or scroll-driven reveals. The hero still opens as they scroll.
+
+## Phones and tablets
+
+Below 901px wide the site is the phone layout (the `max-desk:` classes). The computer layout is not affected by any of this.
+
+- The loading screen and the hero size themselves from the screen as it is while the browser's bars are showing. The photograph fills the taller screen once the bars slide away. On a short screen the diamond moves up, and is drawn smaller if it must be, so it never touches the tagline under it.
+- Nothing depends on hovering. A button fills with gold while it is pressed. In the list of services the row at eye level is the lit one, and the light moves down the list as it scrolls by. The gold headings catch the light as they travel up the screen.
+- Bridal is a row you swipe, with a gold line under it that shows how far along you are.
+- Small links answer a finger over a larger area than they show (the `tap` class in `src/index.css`).
+- On the narrowest phones the booking form's two short fields stack, and the footer's links sit above the copyright line.
+- Held sideways (the `short:` classes), each bridal look has its words beside it and the photoshoot prints sit four across, so a whole picture fits the screen.
+
+The largest phones are wider than 900px when held sideways. They get the computer layout, with the touch behaviour above.
 
 ## Browsers
 

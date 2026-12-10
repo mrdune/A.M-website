@@ -1,7 +1,8 @@
 /* Photoshoot: four prints set around the heading.
 
    On larger screens the heading stays pinned mid-screen while the prints drift past at different
-   depths, and shift a little with the pointer. On phones they are a simple two-column grid. */
+   depths, and shift a little with the pointer. On phones they are a simple two-column grid
+   (four across when the phone is held sideways, so a whole print fits the screen). */
 import { useEffect, useRef } from 'react';
 import { SHOOT } from '../content.js';
 import { docTop, onFrame, onLayout, onSize, reduced } from '../motion/engine.js';
@@ -38,7 +39,7 @@ export default function Photoshoot() {
     <section id="photoshoot" className="shoot relative py-[clamp(80px,14vh,180px)]" aria-labelledby="shoot-title">
       <div
         ref={stage}
-        className="relative mx-auto min-h-[150vh] w-[min(1500px,100%)] max-desk:grid max-desk:min-h-0 max-desk:grid-cols-[1fr_1fr] max-desk:gap-x-[22px] max-desk:gap-y-[26px] max-desk:px-6"
+        className="relative mx-auto min-h-[150vh] w-[min(1500px,100%)] max-desk:grid max-desk:min-h-0 max-desk:grid-cols-[1fr_1fr] max-desk:gap-x-[22px] max-desk:gap-y-[26px] max-desk:px-6 short:grid-cols-[repeat(4,1fr)]"
       >
         {SHOOT.shots.map((shot, i) => (
           <div

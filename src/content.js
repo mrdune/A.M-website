@@ -2,7 +2,7 @@
    Anything marked PLACEHOLDER is a stand-in to replace before launch.
 
    SAMPLE PHOTOS: the pictures in public/photos are samples, there to show the design with
-   photographs in it. They are not her work. Replace every one with her own before launch.
+   photographs in it. They are not the artist's work. Replace every one with the artist's own before launch.
    README.md lists each file, where it appears and the size to supply. */
 
 export const CONTACT = {

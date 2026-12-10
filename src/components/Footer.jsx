@@ -1,4 +1,5 @@
-/* The footer: the name again, very large and in outline, rising into place as you reach it. */
+/* The footer: the name again, very large and in outline, rising into place as you reach it.
+   On a narrow phone the two links share a line and the copyright sits under them, all centred. */
 import { useEffect, useRef } from 'react';
 import { CONTACT } from '../content.js';
 import { S, clamp, docTop, onFrame, onLayout, reduced } from '../motion/engine.js';
@@ -28,10 +29,10 @@ export default function Footer() {
       >
         AISHA
       </div>
-      <div className="foot-row measure relative z-1 mt-[34px] flex justify-between gap-5 text-[17px] text-mute">
-        <span>© 2026 Aisha Makeover</span>
-        <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className="hover:text-champagne">Instagram</a>
-        <a href="#top" className="hover:text-champagne">Back to top</a>
+      <div className="foot-row measure relative z-1 mt-[34px] flex justify-between gap-5 text-[17px] text-mute max-[480px]:flex-wrap max-[480px]:justify-center max-[480px]:gap-x-11 max-[480px]:gap-y-3.5">
+        <span className="max-[480px]:order-last max-[480px]:w-full max-[480px]:text-center">© 2026 Aisha Makeover</span>
+        <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className="tap hover:text-champagne touch:active:text-champagne">Instagram</a>
+        <a href="#top" className="tap hover:text-champagne touch:active:text-champagne">Back to top</a>
       </div>
     </footer>
   );
