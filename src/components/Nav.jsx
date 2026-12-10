@@ -92,14 +92,16 @@ export default function Nav() {
         aria-hidden={!open}
         className={cx(
           'menu fixed inset-0 z-45 flex touch-pinch-zoom flex-col justify-center gap-2.5 overscroll-contain bg-ink px-7',
+          // a phone held sideways has no room for five lines under the bar: two columns, three and two
+          'short:grid short:grid-flow-col short:grid-rows-[repeat(3,auto)] short:content-center short:justify-start short:gap-x-[9vw] short:pt-[66px] short:pb-3.5',
           open
             ? 'visible [clip-path:polygon(50%_-60%,160%_50%,50%_160%,-60%_50%)] [transition:clip-path_.8s_var(--ease-lux)]'
             : 'invisible [clip-path:polygon(50%_50%,50%_50%,50%_50%,50%_50%)] [transition:clip-path_.8s_var(--ease-lux),visibility_0s_.8s]',
         )}
       >
         {[...NAV, { href: '#book', label: 'Book a date' }].map(link => (
-          // the size follows the screen's height, so all five fit when a phone is held sideways; a pressed link turns gold
-          <a key={link.href} href={link.href} className="text-[length:clamp(24px,9vh,44px)] leading-[1.25] font-light text-champagne [transition:color_.2s] touch:active:text-gold">{link.label}</a>
+          // the size follows the screen's height, so all five fit on a short screen; a pressed link turns gold
+          <a key={link.href} href={link.href} className="text-[length:clamp(24px,9vh,44px)] leading-[1.25] font-light text-champagne [transition:color_.2s] short:text-[length:clamp(24px,min(13svh,7vw),44px)] touch:active:text-gold">{link.label}</a>
         ))}
       </div>
     </>
