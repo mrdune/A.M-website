@@ -1,23 +1,28 @@
-/* The footer: the wordmark from the front of the card again, inside an arch drawn in the card's double gold line.
-   It is the page's last moment.
+/* The footer: the front of the card again, under an arch. It is the page's last moment.
 
-   When half of the name is on screen it plays once: the arch draws itself from the diamond at its point, down
-   both sides to meet under the name; the five letters rise as fine outlines, gold is brushed across them from
-   the left with a glint on the brush's edge, a rule draws out from its diamond and MAKEOVER opens out under it.
+   The arch is a doorway with a round top, drawn in the card's double gold line, with a diamond on its crown and
+   a little light falling from it. Inside are the lotus, the name, its rule and MAKEOVER.
+
+   When half of the name is on screen it plays once: the arch draws itself out of the diamond, down both sides
+   to meet under the name, while the lotus is drawn stroke by stroke; the five letters rise as fine outlines,
+   gold is brushed across them from the left with a glint on the brush's edge, a rule draws out from its
+   diamond and MAKEOVER opens out under it.
    After that a glint crosses the name every few seconds while the footer is on screen, and on a computer the
    foil's highlight follows the pointer, as it does on every gold heading.
    The states and timings are in index.css, under "the footer's signature".
 
-   Without script, or with reduced motion, the arch and the name are simply there, in gold.
+   Without script, or with reduced motion, the arch and everything in it are simply there, in gold.
    On a narrow phone the two links share a line and the copyright sits under them, all centred. */
 import { useEffect, useRef } from 'react';
 import { CONTACT } from '../content.js';
 import { docTop, onFrame, onLayout, reduced } from '../motion/engine.js';
+import { Lotus } from './ui.jsx';
 
 const NAME = 'AISHA';
-/* The arch, on a board 1000 wide and 460 tall that is stretched to the frame: from the point at the top, a long
-   hollow sweep down to the left shoulder, round it, down the side, along the foot and back up the right. */
-const ARCH = 'M500 0C486 40 400 72 280 80C120 90 0 100 0 170V460H1000V170C1000 100 880 90 720 80C600 72 514 40 500 0Z';
+/* The arch, on a board 1000 wide and 700 tall: up the left side, a half circle over the top, down the right
+   and along the foot. The frame keeps the board's proportions (index.css), so the half circle stays round. */
+const BOARD = '0 0 1000 700';
+const ARCH = 'M0 700V500A500 500 0 0 1 1000 500V700Z';
 
 export default function Footer() {
   const sig = useRef(null), name = useRef(null);
@@ -40,7 +45,7 @@ export default function Footer() {
         played = true;
         el.classList.add('sig-in');
         el.classList.remove('sig-wait');
-        timer = setTimeout(() => el.classList.add('sig-done'), 4100);   // the last of it, MAKEOVER, ends at 3.6s
+        timer = setTimeout(() => el.classList.add('sig-done'), 4500);   // the last of it, MAKEOVER, ends at 4s
       }
     });
     return () => { offLayout(); offFrame(); clearTimeout(timer); el.classList.remove('sig-wait', 'sig-in', 'sig-done', 'sig-live'); };
@@ -51,11 +56,20 @@ export default function Footer() {
       {/* The name is drawn three times, one over the other: its outline (a letter at a time, so each can rise),
           the gold, and the glint. Only the copyright line below is read out. */}
       <div ref={sig} className="sig measure" aria-hidden="true">
+        {/* the light inside the arch: brightest under the crown, gone by the name */}
+        <svg className="sig-glow" viewBox={BOARD} preserveAspectRatio="none">
+          <radialGradient id="sig-glow" cx=".5" cy="0" r=".8">
+            <stop offset="0" stopColor="#e0b64a" stopOpacity=".13" />
+            <stop offset=".55" stopColor="#e0b64a" stopOpacity=".035" />
+            <stop offset="1" stopColor="#e0b64a" stopOpacity="0" />
+          </radialGradient>
+          <path d={ARCH} fill="url(#sig-glow)" />
+        </svg>
         {/* The arch: a heavy line, and a fine one that follows it just inside. The fine one is the same outline drawn
             very thick and then covered, all but its inner edge, in the page's black; the half that falls outside
             the arch is cut away. That keeps the two lines the same distance apart all the way round. */}
         <span className="sig-arch">
-          <svg viewBox="0 0 1000 460" preserveAspectRatio="none">
+          <svg viewBox={BOARD} preserveAspectRatio="none">
             <clipPath id="sig-arch"><path d={ARCH} /></clipPath>
             <g clipPath="url(#sig-arch)"><path d={ARCH} /><path d={ARCH} /></g>
             <path d={ARCH} />
@@ -63,6 +77,7 @@ export default function Footer() {
         </span>
         <i className="sig-tip" />
         <div className="sig-lock">
+          <Lotus className="sig-lotus" />
           <div ref={name} className="sig-name">
             <span className="sig-line">
               {[...NAME].map((letter, i) => <span key={i} style={{ '--i': i }}>{letter}</span>)}

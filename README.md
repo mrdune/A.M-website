@@ -1,6 +1,6 @@
 # Aisha Makeover website
 
-The website for Aisha Makeover, makeup artist. One page: a loading screen that draws the front of the visiting card, a hero that opens onto a full-screen photograph, then Services, Bridal, Photoshoot, Film and media, How it works, a client quote, booking, and a footer that signs off with the name from the card in gold, inside an arch.
+The website for Aisha Makeover, makeup artist. One page: a loading screen that draws the front of the visiting card, a hero that opens onto a full-screen photograph, then Services, Bridal, Photoshoot, Film and media, How it works, a client quote, booking, and a footer that signs off with the front of the card in gold, under an arch.
 
 Built with React 19 and Tailwind CSS 4, bundled by Vite 8, on Node.js.
 
@@ -77,7 +77,7 @@ There is no animation library. `src/motion/engine.js` runs one loop per frame, r
 
 A library such as Motion or GSAP can be added later with one `npm install` if a section needs it.
 
-The footer's name sits inside an arch drawn in the card's double gold line. It plays once, on a clock, when half of the name is on screen: the arch draws itself out of the diamond on its point, down both sides until the two ends meet under the name; the letters rise as fine outlines, gold is brushed across them with a glint on the brush's edge, a rule draws out from its diamond and MAKEOVER opens under it. After that a glint crosses the name every eight seconds while the footer is on screen. The states and timings are CSS, under "the footer's signature" in `src/index.css`. `src/components/Footer.jsx` only decides when.
+The footer is the front of the card under an arch: a doorway with a round top, drawn in the card's double gold line, with the lotus, the name and MAKEOVER inside. It plays once, on a clock, when half of the name is on screen: the arch draws itself out of the diamond on its crown, down both sides until the two ends meet under the name, while the lotus is drawn stroke by stroke; the letters rise as fine outlines, gold is brushed across them with a glint on the brush's edge, a rule draws out from its diamond and MAKEOVER opens under it. After that a glint crosses the name every eight seconds while the footer is on screen. The states and timings are CSS, under "the footer's signature" in `src/index.css`. `src/components/Footer.jsx` only decides when.
 
 People who have asked their device for reduced motion get a much shorter loading screen and the same page without the pinned bridal walk, parallax, pointer effects or scroll-driven reveals. The hero still opens as they scroll, and the footer's arch and name are simply there, in gold.
 
