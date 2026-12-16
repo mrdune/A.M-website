@@ -1,109 +1,141 @@
-/* The bar across the top, and the full-screen menu that replaces its links on a phone.
+/* The bar across the top, the menu behind it, and on a phone the button that stays at the foot of the screen.
 
-   The bar slips away while you scroll down and returns the moment you scroll up. Past the hero it
-   takes a blurred backing. The menu opens out from the centre of the screen as a diamond. */
+   The bar is clear over the opening photograph. Further down it takes the colour of the room it is in
+   (dark words on the pale ground, pale words on the dark ones), slips away while you scroll down and returns
+   the moment you scroll up. The menu is a dark sheet let down from the top, with the links rising into it. */
 import { useEffect, useRef, useState } from 'react';
-import { NAV } from '../content.js';
-import { S, onFrame, reduced } from '../motion/engine.js';
-import { Button, Lotus, cx } from './ui.jsx';
+import { CONTACT, NAV, SERVICES } from '../content.js';
+import { S, docTop, onFrame, onLayout, scrollTo } from '../motion/engine.js';
+import { Button, cx } from './ui.jsx';
 
-/* a link in the bar: a gold line draws in under it from the left and leaves to the right */
-const LINK = cx(
-  'relative py-1.5',
-  'after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:bg-gold',
-  'after:[transform:scaleX(0)] after:[transition:transform_.5s_var(--ease-lux)]',
-  'hover:after:origin-left hover:after:[transform:scaleX(1)]',
-  'focus-visible:after:origin-left focus-visible:after:[transform:scaleX(1)]',
-);
-/* one of the two strokes of the menu button: they cross when the menu is open */
-const STROKE = 'absolute inset-x-2.5 h-px bg-champagne [transition:transform_.4s_var(--ease-lux),top_.4s_var(--ease-lux)]';
+const LINKS = [...NAV, { href: '#book', label: 'Request a date' }];
+/* the picture the menu shows beside each link */
+const PICTURE = { '#bridal': 0, '#photoshoot': 1, '#film': 2, '#process': 3, '#book': 4 };
+const CONTACT_LINK = 'tap [transition:color_.3s] hover:text-champagne touch:active:text-champagne';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
-  const bar = useRef(null);
+  const [armed, setArmed] = useState(false);   // the menu's pictures are fetched the first time it opens
+  const [shown, setShown] = useState(0);
+  const bar = useRef(null), dock = useRef(null);
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open);   // stops the page scrolling behind the menu
     S.menuOpen = open;
-    if (open) bar.current.removeAttribute('data-hidden');
+    if (open) { bar.current.removeAttribute('data-hidden'); setArmed(true); }
   }, [open]);
 
   useEffect(() => {
     const el = bar.current;
-    const offFrame = onFrame(({ scrollY, lastY, H, heroH, menuOpen }) => {
-      el.toggleAttribute('data-solid', scrollY > heroH - H * 1.2);
-      const down = scrollY > lastY + 2, up = scrollY < lastY - 2;
-      if (scrollY < H * .5 || up) el.removeAttribute('data-hidden');
-      else if (down && !menuOpen) el.setAttribute('data-hidden', '');
+    let bookTop = 1e9, tone = '';
+    const offLayout = onLayout(() => { const book = document.getElementById('book'); if (book) bookTop = docTop(book); });
+    const offFrame = onFrame(({ scrollY, lastY, H, heroH, menuOpen, tone: ground }) => {
+      el.toggleAttribute('data-solid', scrollY > 24);
+      const now = ground === 'powder' ? 'powder' : 'ink';
+      if (now !== tone) { tone = now; el.dataset.tone = now; }
+      // away while the opening draws back (the name is written large over the window then), and while you scroll down
+      const down = scrollY > lastY + 2, up = scrollY < lastY - 2, opening = scrollY > H * .3 && scrollY < heroH - H * .2;
+      if (menuOpen || scrollY <= H * .3 || (up && !opening)) el.removeAttribute('data-hidden');
+      else if (opening || down) el.setAttribute('data-hidden', '');
+      // the phone's button: from the end of the opening until the booking form comes up the screen
+      dock.current.toggleAttribute('data-on', !menuOpen && scrollY > heroH - H * .5 && scrollY < bookTop - H * .75);
     });
 
-    // Links within the page, anywhere on it. The bridal section is taller than it looks,
-    // so scroll to where the target actually sits rather than letting the browser jump.
+    // Links within the page, anywhere on it: glide to the section rather than jump.
     const go = e => {
       const a = e.target.closest?.('a[href^="#"]');
       const target = a && document.querySelector(a.getAttribute('href'));
       if (!target) return;
       e.preventDefault();
       setOpen(false);
-      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: reduced ? 'auto' : 'smooth' });
+      scrollTo(target.id === 'top' ? 0 : target);
     };
     const key = e => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('click', go);
     addEventListener('keydown', key);
-    return () => { offFrame(); document.removeEventListener('click', go); removeEventListener('keydown', key); };
+    return () => { offLayout(); offFrame(); document.removeEventListener('click', go); removeEventListener('keydown', key); };
   }, []);
 
   return (
     <>
       <header
         ref={bar}
-        className={cx(
-          'nav fixed inset-x-0 top-0 z-50 flex items-center gap-10 px-[clamp(20px,4vw,56px)] py-[22px]',
-          '[transition:transform_.6s_var(--ease-lux),background_.4s,padding_.4s]',
-          'data-solid:border-b data-solid:border-gold/14 data-solid:bg-ink/80 data-solid:py-[14px] data-solid:backdrop-blur-[14px]',
-          'data-hidden:[transform:translateY(-101%)]',
-          'loading:opacity-0 ready:animate-arrive',
-        )}
+        className="nav fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-5 px-[clamp(18px,3.4vw,52px)] py-[22px] data-solid:py-[13px] max-desk:py-4 max-desk:data-solid:py-2.5"
       >
-        <a href="#top" aria-label="Aisha Makeover, back to top" className="tap mr-auto flex items-center gap-3 font-caps text-[14px] tracking-[.42em] text-champagne uppercase">
-          <Lotus className="w-[30px]" />
-          <span>Aisha</span>
-        </a>
-        <nav aria-label="Main" className="nav-links flex gap-[clamp(20px,2.6vw,44px)] text-[19px] [text-shadow:0_0_14px_var(--color-ink),0_0_4px_var(--color-ink)] max-desk:hidden">
-          {NAV.map(link => <a key={link.href} href={link.href} className={LINK}>{link.label}</a>)}
-        </nav>
-        <Button href="#book" gold className="bg-ink/70 px-[22px] py-[13px] max-desk:hidden">Book a date</Button>
         <button
           type="button"
-          className="nav-toggle relative hidden size-11 cursor-pointer max-desk:block"
+          className="group -ml-2 flex h-11 cursor-pointer items-center gap-3.5 justify-self-start px-2 text-fg"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           aria-controls="menu"
           onClick={() => setOpen(was => !was)}
         >
-          <i className={cx(STROKE, open ? 'top-[22px] [transform:rotate(45deg)]' : 'top-[18px]')} />
-          <i className={cx(STROKE, open ? 'top-[22px] [transform:rotate(-45deg)]' : 'top-[26px]')} />
+          <span className="burger relative block h-[15px] w-[26px]"><i /><i /></span>
+          <span className="caps max-desk:hidden" aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
         </button>
+
+        <a href="#top" aria-label="Aisha Makeover, back to top" className="tap grid justify-items-center gap-[5px] text-center leading-none">
+          <span className="font-display text-[length:clamp(19px,1.7vw,25px)] font-medium tracking-[.34em] pl-[.34em] text-title [font-variation-settings:'opsz'_20]">AISHA</span>
+          <span className="text-[length:clamp(8px,.62vw,9.5px)] font-normal tracking-[.62em] pl-[.62em] text-metal uppercase">Makeover</span>
+        </a>
+
+        <Button href="#book" className="justify-self-end px-[22px] py-[13px] max-desk:hidden">Request a date</Button>
       </header>
 
       {/* touch-action: a swipe on the open menu does not scroll the page behind it (pinching to zoom still works) */}
       <div
         id="menu"
-        aria-hidden={!open}
+        inert={!open}
+        data-lenis-prevent
         className={cx(
-          'menu fixed inset-0 z-45 flex touch-pinch-zoom flex-col justify-center gap-2.5 overscroll-contain bg-ink px-7',
-          // a phone held sideways has no room for five lines under the bar: two columns, three and two
-          'short:grid short:grid-flow-col short:grid-rows-[repeat(3,auto)] short:content-center short:justify-start short:gap-x-[9vw] short:pt-[66px] short:pb-3.5',
-          open
-            ? 'visible [clip-path:polygon(50%_-60%,160%_50%,50%_160%,-60%_50%)] [transition:clip-path_.8s_var(--ease-lux)]'
-            : 'invisible [clip-path:polygon(50%_50%,50%_50%,50%_50%,50%_50%)] [transition:clip-path_.8s_var(--ease-lux),visibility_0s_.8s]',
+          'menu on-ink solid fixed inset-0 z-45 grid touch-pinch-zoom grid-cols-[1.1fr_.9fr] overflow-y-auto overscroll-contain',
+          'max-desk:grid-cols-[1fr]',
+          open && 'is-open',
         )}
       >
-        {[...NAV, { href: '#book', label: 'Book a date' }].map(link => (
-          // the size follows the screen's height, so all five fit on a short screen; a pressed link turns gold
-          <a key={link.href} href={link.href} className="text-[length:clamp(24px,9vh,44px)] leading-[1.25] font-light text-champagne [transition:color_.2s] short:text-[length:clamp(24px,min(13svh,7vw),44px)] touch:active:text-gold">{link.label}</a>
-        ))}
+        <div className="flex min-h-full flex-col justify-between px-[clamp(22px,7vw,120px)] pt-[clamp(96px,17vh,170px)] pb-[clamp(24px,5vh,52px)] short:pt-[76px]">
+          <nav aria-label="Main" className="grid justify-items-start gap-[clamp(2px,1vh,12px)] short:grid-flow-col short:grid-rows-[repeat(3,auto)] short:gap-x-[8vw]">
+            {LINKS.map((link, i) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="menu-link display py-[.08em] text-[length:clamp(34px,min(6vw,8.6vh),84px)] text-champagne [transition:color_.4s] hover:text-gold touch:active:text-gold short:text-[length:clamp(24px,min(12svh,6vw),40px)]"
+                onPointerEnter={() => setShown(PICTURE[link.href] ?? 0)}
+                onFocus={() => setShown(PICTURE[link.href] ?? 0)}
+              >
+                <span className="w"><span className="wi" style={{ '--i': i }}>{link.label}</span></span>
+              </a>
+            ))}
+          </nav>
+          <div className="menu-fade mt-10 flex flex-wrap items-center gap-x-9 gap-y-2 border-t border-hair pt-5 text-[16px] text-soft short:mt-4 short:pt-3">
+            <a href={`tel:${CONTACT.tel}`} className={CONTACT_LINK}>{CONTACT.phone}</a>
+            <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={CONTACT_LINK}>{CONTACT.instagram}</a>
+            <a href={`mailto:${CONTACT.email}`} className={CONTACT_LINK}>{CONTACT.email}</a>
+          </div>
+        </div>
+
+        {/* beside the links, the picture for the one under the pointer, in an arched window */}
+        <div className="menu-fade grid place-items-center pt-[10vh] pr-[clamp(22px,7vw,120px)] max-desk:hidden" aria-hidden="true">
+          <div className="arch-frame h-[min(64vh,620px)] aspect-[3/4]">
+            <div className="arch menu-photo ph relative size-full" data-tone="hero">
+              {armed && SERVICES.map((service, i) => (
+                <img key={service.name} src={service.photo} alt="" decoding="async" className={cx(i === shown && 'is-on')} />
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* phones: the way to the booking form stays in reach */}
+      <a
+        ref={dock}
+        href="#book"
+        className="dock caps fixed inset-x-0 bottom-0 z-40 box-content hidden h-[50px] items-center justify-center gap-3.5 border-t border-gold/60 bg-ink pb-[env(safe-area-inset-bottom)] text-champagne max-desk:flex short:hidden touch:active:text-gold"
+      >
+        <i className="size-[6px] rotate-45 bg-gold" aria-hidden="true" />
+        Request a date
+        <i className="size-[6px] rotate-45 bg-gold" aria-hidden="true" />
+      </a>
     </>
   );
 }
