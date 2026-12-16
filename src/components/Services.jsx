@@ -1,4 +1,4 @@
-/* What the artist does: six kinds of work as one large list.
+/* What the artist does: five kinds of work as one large list.
 
    The row under the pointer lights up and leans into italic, the others step back, and a
    diamond-shaped portrait follows the pointer, showing that row's picture.
@@ -68,7 +68,7 @@ export default function Services() {
     <section className="index relative pt-[clamp(100px,16vh,220px)] pb-[clamp(80px,12vh,160px)]" aria-labelledby="index-title">
       <div className="measure">
         <h2 ref={title} id="index-title" className="mb-[clamp(36px,6vh,80px)] text-[length:clamp(30px,3.4vw,56px)] font-light text-champagne italic">
-          One kit, six kinds of day.
+          One kit, five kinds of day.
         </h2>
         <ul ref={list} className="disc group/disc border-t border-line">
           {SERVICES.map((service, row) => (
@@ -94,7 +94,7 @@ export default function Services() {
 }
 
 /* The portrait that follows the pointer. It trails a little behind and tilts with the pointer's speed.
-   Its six pictures are fetched the first time a pointer moves, so a phone never asks for them. */
+   Its five pictures are fetched the first time a pointer moves, so a phone never asks for them. */
 function Portrait({ row, on, swap }) {
   const el = useRef(null);
   const [armed, setArmed] = useState(false);

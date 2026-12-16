@@ -49,7 +49,7 @@ To replace a picture, save the new one over the old file with the same name and 
 | `shoot-campaign.webp` | Photoshoot, top right | 4:5 | 700 × 875 |
 | `shoot-closeup.webp` | Photoshoot, bottom left | 1:1 | 650 × 650 |
 | `shoot-portfolio.webp` | Photoshoot, bottom right | 4:5 | 700 × 875 |
-| `service-bridal.webp`, `-photoshoot`, `-film`, `-media`, `-party`, `-hair` | The diamond portrait that follows the pointer over the list of services (computers only) | 3:4, face in the middle | 600 × 800 |
+| `service-bridal.webp`, `-photoshoot`, `-film`, `-media`, `-party` | The diamond portrait that follows the pointer over the list of services (computers only) | 3:4, face in the middle | 600 × 800 |
 
 Notes on the hero picture:
 

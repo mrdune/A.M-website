@@ -38,7 +38,6 @@ export const SERVICES = [
   { href: '#film', tone: 'smoke', cursor: 'View', photo: 'photos/service-film.webp', name: 'Film', copy: 'Character, period and continuity makeup for features, series and shorts.' },
   { href: '#film', tone: 'plum', cursor: 'View', photo: 'photos/service-media.webp', name: 'Media', copy: 'Television, ad films, music videos and red-carpet appearances.' },
   { href: '#book', tone: 'gold', cursor: 'Book', photo: 'photos/service-party.webp', name: 'Party & HD', copy: 'Engagements, sangeet nights and evenings that run well past midnight.' },
-  { href: '#book', tone: 'bronze', cursor: 'Book', photo: 'photos/service-hair.webp', name: 'Hair styling', copy: 'Braids, buns and dupatta draping, set to sit with the jewellery.' },
 ];
 
 /* for each picture: photo is the file, alt says what it shows for people who cannot see it,
@@ -77,7 +76,7 @@ export const FILM = {
     { role: 'Makeup department head', title: 'Short film title', note: 'Festival selection' },
     { role: 'Lead artist', title: 'Ad film for a beauty brand', note: '2024' },
     { role: 'Talent makeup', title: 'Television show title', note: '12 episodes' },
-    { role: 'Makeup and hair', title: 'Music video title', note: '2024' },
+    { role: 'Beauty makeup', title: 'Music video title', note: '2024' },
     { role: 'Red carpet', title: 'Awards evening', note: 'Two clients' },
   ],
   creditsNote: 'Placeholder credits. Swap in real titles before launch.',
