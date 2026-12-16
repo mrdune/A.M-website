@@ -41,7 +41,7 @@ The brand is the artist's visiting card: the name set wide in capitals, the lotu
 
 - **Colour.** The page moves between three rooms. A pale powder room (`powder`, `shell`), the card's black and gold (`ink`, `gold`, `champagne`), and one deep red room for the client's words (`garnet`). The names are tokens at the top of `src/index.css`.
 - **Type.** Bodoni Moda for headings and the name, Jost for everything else. Both are open-source (SIL Open Font License) and are served from the site itself, so nothing is fetched from another company's server.
-- **The arch.** Photographs sit in arched windows with the card's double gold line around them. The first photograph draws back into one, and Bridal is entered through one.
+- **The arch.** Photographs sit in arched windows with the card's double gold line around them. The first photograph draws back into one, Bridal is entered through one, and the name at the foot of the page stands inside a last, wide one.
 - **Words.** A section's background, text and gold tones come from one class on the section: `on-powder`, `on-ink` or `on-garnet`.
 
 ## Photographs
@@ -96,7 +96,7 @@ What moves:
 - **Services.** One arched window stays in place while the list scrolls past it. The picture changes with the row at eye level, or the row under the pointer.
 - **Bridal.** The section holds still while a dark doorway opens to fill the screen, then the five looks change in the window, each drawn up over the last. The list at the right jumps to a look.
 - **Film and media.** A lens ring turns and its iris opens as the credits light, one row at a time.
-- **How it works, the quote, the footer.** A gold line runs through the three steps, the quote fills in a word at a time, and the name rises letter by letter.
+- **How it works, the quote, the footer.** A gold line runs through the three steps and the quote fills in a word at a time. In the footer an arch is drawn from its crown down both sides, and the name rises inside it letter by letter. Everything inside that arch is sized from the arch's own width (`cqw`), so it keeps its proportions on every screen.
 
 Lenis (`lenis` in `package.json`) smooths the mouse wheel on computers. Phones and tablets keep their own scrolling, which is already smooth.
 

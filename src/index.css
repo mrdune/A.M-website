@@ -469,6 +469,17 @@
     .form input[type="date"]::-webkit-date-and-time-value { flex: 1; margin: 1px 24px; text-align: center; }
   }
 
+  /* ---------- the footer's arch: a wide vault round the name, in the card's double gold line ----------
+     The line is a box of its own so that it can be drawn (uncovered from the crown down) without covering the name. */
+  .foot-arch { position: relative; container-type: inline-size; }
+  .foot-arch-line { position: absolute; inset: 0; border: 1px solid rgb(224 182 74 / .8); border-radius: 50% 50% 0 0 / 46% 46% 0 0; pointer-events: none; }
+  .foot-arch-line::before { content: ""; position: absolute; inset: clamp(5px, .7cqw, 10px); border: 1px solid rgb(224 182 74 / .36); border-radius: inherit; }
+  .foot-arch-key { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; background: var(--color-champagne); transform: rotate(45deg); }
+  .js .foot-arch-line { clip-path: inset(-2px -2px 100% -2px); }
+  .js .foot-arch-key { transform: rotate(45deg) scale(0); }
+  .js .foot-arch.in .foot-arch-line { clip-path: inset(-2px); transition: clip-path 2.6s var(--ease-lux) .25s; }
+  .js .foot-arch.in .foot-arch-key { transform: rotate(45deg); transition: transform .7s var(--ease-lux); }
+
   /* ---------- the footer's name: each letter rises ---------- */
   .js .foot-word span { display: inline-block; transform: translateY(105%); }
   .js .foot-word.in span { transform: none; transition: transform 1.5s var(--ease-lux); transition-delay: calc(var(--i) * 90ms); }
