@@ -1,134 +1,104 @@
-/* What the artist does: six kinds of work as one large list.
+/* What the artist does: five kinds of work, set out the way a hotel sets out its rooms.
 
-   The row under the pointer lights up and leans into italic, the others step back, and a
-   diamond-shaped portrait follows the pointer, showing that row's picture.
+   On a computer the list scrolls past a tall arched window that stays where it is. The row level with
+   the middle of the screen is the lit one, and the window changes to its picture, wiped in from below
+   (or from above, going back up). A row under the pointer takes over while the pointer is on it.
 
-   A touch screen has no pointer to follow, so there the row at eye level is the lit one, and the
-   light moves down the list as it scrolls by. */
+   On a phone the five are cards in a row you swipe, each with its own window, and a line under the
+   row keeps your place. */
 import { useEffect, useRef, useState } from 'react';
 import { SERVICES } from '../content.js';
-import { clamp, docTop, fine, lerp, onFirstMove, onFrame, onLayout, reduced, touch } from '../motion/engine.js';
-import { Photo, cx, useRise } from './ui.jsx';
-
-/* The row is the link. Its colour is the name's colour: bone, champagne when it is the one you are on,
-   and faint when you are on another row of the list. */
-const ROW = cx(
-  'group relative grid grid-cols-[1fr_minmax(0,34ch)] items-center gap-10 overflow-hidden py-[clamp(18px,2.6vh,34px)] text-bone',
-  'max-desk:grid-cols-[1fr] max-desk:gap-1.5',
-  // a wash of gold wipes in behind the row from the left
-  'before:absolute before:inset-0 before:origin-left before:bg-[linear-gradient(90deg,rgba(224,182,74,.12),transparent_70%)]',
-  'before:[transform:scaleX(0)] before:[transition:transform_.7s_var(--ease-lux)]',
-  'hover:text-champagne hover:before:[transform:scaleX(1)]',
-  'focus-visible:text-champagne focus-visible:before:[transform:scaleX(1)]',
-  'data-lit:text-champagne data-lit:before:[transform:scaleX(1)]',   // data-lit: the row at eye level on a touch screen
-  'group-hover/disc:[&:not(:hover)]:text-bone/28',
-);
-const NAME = cx(
-  'relative text-[length:clamp(44px,7.4vw,128px)] leading-none font-light tracking-[-.02em]',
-  '[transition:transform_.7s_var(--ease-lux),color_.4s]',
-  'group-hover:[transform:translateX(clamp(16px,3vw,56px))] group-hover:italic',
-  'group-focus-visible:[transform:translateX(clamp(16px,3vw,56px))] group-focus-visible:italic',
-  'group-data-lit:[transform:translateX(clamp(16px,3vw,56px))] group-data-lit:italic',
-);
-const COPY = 'relative text-[length:clamp(17px,1.2vw,20px)] leading-[1.45] text-mute [transition:color_.4s] group-hover:text-bone group-focus-visible:text-bone group-data-lit:text-bone';
+import { clamp, docTop, fine, onFrame, onLayout, reduced } from '../motion/engine.js';
+import { Photo, Rise, cx } from './ui.jsx';
 
 export default function Services() {
-  const title = useRise();
-  /* which row's picture the portrait shows, whether it is open, and whether it was already open
-     when the row changed (then one picture dissolves into the next; otherwise it simply opens on it) */
-  const [portrait, setPortrait] = useState({ row: 0, on: false, swap: false });
-  const open = useRef(false);   // whether the portrait is open on screen right now
-  useEffect(() => { open.current = portrait.on; });
-  const show = row => { if (fine && !reduced) setPortrait({ row, on: true, swap: open.current }); };
-  const hide = () => setPortrait(was => was.on ? { ...was, on: false } : was);   // keeps its picture while it closes
+  const list = useRef(null), bar = useRef(null);
+  /* which row the window shows, which it showed before (that picture waits underneath until it is covered),
+     and which way the list was moving */
+  const [view, setView] = useState({ on: 0, was: -1, dir: 'down' });
+  const on = useRef(0), hovering = useRef(false);
+  const pick = row => {
+    if (row === on.current) return;
+    on.current = row;
+    setView(v => ({ on: row, was: v.on, dir: row > v.on ? 'down' : 'up' }));
+  };
 
-  /* touch screens: light the row that the eye-level line (a little above the middle of the screen) runs through */
-  const list = useRef(null);
   useEffect(() => {
-    if (!touch || reduced) return;
-    const rows = [...list.current.querySelectorAll('a')];
-    let edges = [], lit = -1;   // edges: each row's top, then the last row's foot
+    const el = list.current, rows = [...el.children];
+    let mids = [], run = 1;
+    /* the row you swipe on a phone: how far along it is, for the line under it */
+    const place = () => { bar.current.style.setProperty('--bp', clamp(el.scrollLeft / run).toFixed(4)); };
     const offLayout = onLayout(() => {
-      edges = rows.map(docTop);
-      edges.push(edges[edges.length - 1] + rows[rows.length - 1].offsetHeight);
+      mids = rows.map(row => docTop(row) + row.offsetHeight / 2);
+      run = Math.max(1, el.scrollWidth - el.clientWidth);
+      place();
     });
-    const offFrame = onFrame(({ H, scrollY }) => {
-      const eye = scrollY + H * .46;
-      let now = -1;
-      if (eye >= edges[0] && eye < edges[edges.length - 1]) { now = 0; while (eye >= edges[now + 1]) now++; }
-      if (now === lit) return;
-      if (lit >= 0) rows[lit].removeAttribute('data-lit');
-      if (now >= 0) rows[now].setAttribute('data-lit', '');
-      lit = now;
+    el.addEventListener('scroll', place, { passive: true });
+    const offFrame = onFrame(({ W, H, scrollY }) => {
+      if (W < 901 || reduced || hovering.current) return;
+      const eye = scrollY + H * .5;
+      let best = 0;
+      mids.forEach((mid, i) => { if (Math.abs(mid - eye) < Math.abs(mids[best] - eye)) best = i; });
+      pick(best);
     });
-    return () => { offLayout(); offFrame(); if (lit >= 0) rows[lit].removeAttribute('data-lit'); };
+    return () => { offLayout(); offFrame(); el.removeEventListener('scroll', place); };
   }, []);
 
+  const enter = row => { if (fine) { hovering.current = true; pick(row); } };
+  const leave = () => { hovering.current = false; };
+
   return (
-    <section className="index relative pt-[clamp(100px,16vh,220px)] pb-[clamp(80px,12vh,160px)]" aria-labelledby="index-title">
+    <section id="services" className="on-powder relative pb-[clamp(90px,15vh,200px)]" aria-labelledby="services-title">
       <div className="measure">
-        <h2 ref={title} id="index-title" className="mb-[clamp(36px,6vh,80px)] text-[length:clamp(30px,3.4vw,56px)] font-light text-champagne italic">
-          One kit, six kinds of day.
-        </h2>
-        <ul ref={list} className="disc group/disc border-t border-line">
-          {SERVICES.map((service, row) => (
-            <li key={service.name} className="border-b border-line">
-              <a
-                href={service.href}
-                data-tone={service.tone}
-                data-cursor={service.cursor}
-                className={ROW}
-                onPointerEnter={() => show(row)}
-                onPointerLeave={hide}
+        <Rise as="h2" id="services-title" text="One kit, five kinds of day." className="display max-w-[12ch] text-[length:clamp(42px,6.2vw,110px)] text-title" />
+
+        <div className="mt-[clamp(40px,8vh,100px)] grid grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] items-start gap-[clamp(40px,7.5vw,140px)] max-desk:block">
+          {/* the window: it stays put while the list goes by */}
+          <div className="sticky top-[calc(50vh-min(36vh,27vw))] grid justify-items-center pt-5 max-desk:hidden" aria-hidden="true">
+            <div className="arch-frame aspect-[3/4] w-[min(54vh,100%)]">
+              <div className="arch ph relative size-full" data-tone={SERVICES[view.on].tone} data-dir={view.dir}>
+                {SERVICES.map((service, i) => (
+                  <img key={service.name} src={service.photo} alt="" loading="lazy" decoding="async" className={cx('sv-img', i === view.on && 'is-on', i === view.was && 'was-on')} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* overscroll: on a phone a swipe past either end of the row stays in the row, and is not taken as "go back a page" */}
+          <ul
+            ref={list}
+            className={cx(
+              'border-b border-hair',
+              'max-desk:-mx-(--gutter) max-desk:flex max-desk:snap-x max-desk:snap-mandatory max-desk:gap-5 max-desk:overflow-x-auto max-desk:overscroll-x-contain max-desk:border-0 max-desk:px-(--gutter) max-desk:pb-2',
+              'max-desk:[scrollbar-width:none] max-desk:[&::-webkit-scrollbar]:hidden',
+            )}
+            onPointerLeave={leave}
+          >
+            {SERVICES.map((service, row) => (
+              <li
+                key={service.name}
+                className={cx('sv-row border-t border-hair max-desk:w-[min(74vw,340px)] max-desk:flex-none max-desk:snap-center max-desk:border-0 short:w-[min(34vw,300px)]', row === view.on && 'is-on')}
               >
-                <span className={NAME}>{service.name}</span>
-                <span className={COPY}>{service.copy}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                <a href={service.href} className="group relative block py-[clamp(26px,4.4vh,54px)] max-desk:py-0" onPointerEnter={() => enter(row)} onFocus={() => pick(row)}>
+                  {/* a phone's card has its own window */}
+                  <div className="arch-frame mx-[18px] mt-[18px] mb-6 hidden aspect-[3/4] max-desk:block">
+                    <Photo tone={service.tone} src={service.photo} className="arch" />
+                  </div>
+                  <h3 className="sv-name display text-[length:clamp(46px,5.6vw,96px)] text-title max-desk:text-center max-desk:text-[length:clamp(36px,10vw,48px)]">{service.name}</h3>
+                  <div className="mt-[clamp(10px,1.6vh,20px)] flex items-end justify-between gap-8 max-desk:mt-2.5 max-desk:flex-col max-desk:items-center max-desk:gap-4 max-desk:text-center">
+                    <p className="max-w-[36ch] text-soft max-desk:max-w-[30ch]">{service.copy}</p>
+                    <span className="more flex-none">{service.more}</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {/* phones: where you are in the row */}
+          <div ref={bar} className="relative mx-auto mt-9 hidden h-px w-[min(60vw,260px)] bg-hair max-desk:block" aria-hidden="true">
+            <i className="absolute inset-0 origin-left bg-metal" style={{ transform: 'scaleX(calc(.2 + var(--bp, 0) * .8))' }} />
+          </div>
+        </div>
       </div>
-      <Portrait {...portrait} />
     </section>
-  );
-}
-
-/* The portrait that follows the pointer. It trails a little behind and tilts with the pointer's speed.
-   Its six pictures are fetched the first time a pointer moves, so a phone never asks for them. */
-function Portrait({ row, on, swap }) {
-  const el = useRef(null);
-  const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    if (!fine || reduced) return;
-    const box = el.current, at = { x: 0, y: 0 };
-    let height = 0;
-    const offFirst = onFirstMove(m => { at.x = m.x; at.y = m.y; setArmed(true); });
-    const offLayout = onLayout(() => { height = box.offsetHeight; });
-    const offFrame = onFrame(({ mouse }) => {
-      at.x = lerp(at.x, mouse.x, .1); at.y = lerp(at.y, mouse.y, .1);
-      box.style.transform = `translate3d(${(at.x + 40).toFixed(1)}px,${(at.y - height / 2).toFixed(1)}px,0) rotate(${clamp((mouse.x - at.x) * .04, -8, 8).toFixed(2)}deg)`;
-    });
-    return () => { offFirst(); offLayout(); offFrame(); };
-  }, []);
-
-  return (
-    <div ref={el} className={cx('float-img', on && 'is-on')} aria-hidden="true">
-      <Photo tone={SERVICES[row].tone} />
-      {armed && SERVICES.map((service, i) => (
-        <img
-          key={service.name}
-          src={service.photo}
-          alt=""
-          decoding="async"
-          className={cx(
-            'absolute inset-0 size-full object-cover',
-            // the new picture fades in over the last one, which waits underneath until it is covered
-            i === row ? 'z-1 opacity-100' : 'opacity-0',
-            swap && (i === row ? '[transition:opacity_.4s]' : '[transition:opacity_0s_.4s]'),
-          )}
-        />
-      ))}
-    </div>
   );
 }

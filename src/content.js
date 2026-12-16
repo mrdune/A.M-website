@@ -28,17 +28,20 @@ export const HERO = {
   line: 'Makeup artist for brides, photoshoots, film and television.',
   /* the full-screen picture: the same photograph wide at two sizes, and cut upright for upright screens */
   photo: { wide: 'photos/hero-2400.webp', mid: 'photos/hero-1600.webp', tall: 'photos/hero-tall.webp' },
+  /* Where the face is in each cut, as a fraction of the picture from its left and from its top. As you scroll,
+     the photograph draws back into an arched window, and the window closes in on this point. Each cut's shape
+     (width divided by height) is here too, so the page knows it before the file has arrived. */
+  face: { wide: { x: .665, y: .31, shape: 16 / 9 }, tall: { x: .47, y: .27, shape: 2 / 3 } },
 };
 
-/* photo is the portrait that follows the pointer over the row, and tone the colours behind it while it loads;
-   cursor is the word the pointer shows over the row */
+/* photo is the picture the arched window shows for the row, and tone the colours behind it while it loads;
+   more is the row's link, in words */
 export const SERVICES = [
-  { href: '#bridal', tone: 'rose', cursor: 'View', photo: 'photos/service-bridal.webp', name: 'Bridal', copy: 'Haldi to reception. Every look for every ceremony, with a trial before the first one.' },
-  { href: '#photoshoot', tone: 'amber', cursor: 'View', photo: 'photos/service-photoshoot.webp', name: 'Photoshoot', copy: 'Editorial, portfolio and campaign makeup that holds up under strobes and 4K.' },
-  { href: '#film', tone: 'smoke', cursor: 'View', photo: 'photos/service-film.webp', name: 'Film', copy: 'Character, period and continuity makeup for features, series and shorts.' },
-  { href: '#film', tone: 'plum', cursor: 'View', photo: 'photos/service-media.webp', name: 'Media', copy: 'Television, ad films, music videos and red-carpet appearances.' },
-  { href: '#book', tone: 'gold', cursor: 'Book', photo: 'photos/service-party.webp', name: 'Party & HD', copy: 'Engagements, sangeet nights and evenings that run well past midnight.' },
-  { href: '#book', tone: 'bronze', cursor: 'Book', photo: 'photos/service-hair.webp', name: 'Hair styling', copy: 'Braids, buns and dupatta draping, set to sit with the jewellery.' },
+  { href: '#bridal', tone: 'rose', more: 'See the five looks', photo: 'photos/service-bridal.webp', name: 'Bridal', copy: 'Haldi to reception. Every look for every ceremony, with a trial before the first one.' },
+  { href: '#photoshoot', tone: 'amber', more: 'See photoshoot work', photo: 'photos/service-photoshoot.webp', name: 'Photoshoot', copy: 'Editorial, portfolio and campaign makeup that holds up under strobes and 4K.' },
+  { href: '#film', tone: 'smoke', more: 'See film work', photo: 'photos/service-film.webp', name: 'Film', copy: 'Character, period and continuity makeup for features, series and shorts.' },
+  { href: '#film', tone: 'plum', more: 'See media work', photo: 'photos/service-media.webp', name: 'Media', copy: 'Television, ad films, music videos and red-carpet appearances.' },
+  { href: '#book', tone: 'gold', more: 'Request a date', photo: 'photos/service-party.webp', name: 'Party & HD', copy: 'Engagements, sangeet nights and evenings that run well past midnight.' },
 ];
 
 /* for each picture: photo is the file, alt says what it shows for people who cannot see it,
@@ -77,7 +80,7 @@ export const FILM = {
     { role: 'Makeup department head', title: 'Short film title', note: 'Festival selection' },
     { role: 'Lead artist', title: 'Ad film for a beauty brand', note: '2024' },
     { role: 'Talent makeup', title: 'Television show title', note: '12 episodes' },
-    { role: 'Makeup and hair', title: 'Music video title', note: '2024' },
+    { role: 'Beauty makeup', title: 'Music video title', note: '2024' },
     { role: 'Red carpet', title: 'Awards evening', note: 'Two clients' },
   ],
   creditsNote: 'Placeholder credits. Swap in real titles before launch.',
