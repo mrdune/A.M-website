@@ -1,6 +1,6 @@
 # Aisha Makeover website
 
-The website for Aisha Makeover, makeup artist. One page: a loading screen that draws the front of the visiting card, a hero that opens onto a full-screen photograph, then Services, Bridal, Photoshoot, Film and media, How it works, a client quote, and booking.
+The website for Aisha Makeover, makeup artist. One page: a loading screen that draws the front of the visiting card, a hero that opens onto a full-screen photograph, then Services, Bridal, Photoshoot, Film and media, How it works, a client quote, booking, and a footer that signs off with the name from the card in gold.
 
 Built with React 19 and Tailwind CSS 4, bundled by Vite 8, on Node.js.
 
@@ -77,7 +77,9 @@ There is no animation library. `src/motion/engine.js` runs one loop per frame, r
 
 A library such as Motion or GSAP can be added later with one `npm install` if a section needs it.
 
-People who have asked their device for reduced motion get a much shorter loading screen and the same page without the pinned bridal walk, parallax, pointer effects or scroll-driven reveals. The hero still opens as they scroll.
+The footer's name plays once, on a clock, when half of it is on screen: the letters rise as fine outlines, gold is brushed across them with a glint on the brush's edge, a rule draws out from its diamond and MAKEOVER opens under it. After that a glint crosses the name every eight seconds while the footer is on screen. The states and timings are CSS, under "the footer's signature" in `src/index.css`. `src/components/Footer.jsx` only decides when.
+
+People who have asked their device for reduced motion get a much shorter loading screen and the same page without the pinned bridal walk, parallax, pointer effects or scroll-driven reveals. The hero still opens as they scroll, and the footer's name is simply there, in gold.
 
 ## Phones and tablets
 
@@ -96,3 +98,5 @@ The largest phones are wider than 900px when held sideways. They get the compute
 ## Browsers
 
 Tailwind CSS 4 needs Safari 16.4, Chrome 111 or Firefox 128, or newer.
+
+The footer's outlined letters rely on `paint-order` for text. A browser without it (older versions of Chrome) shows the letters' construction lines for the second before the gold covers them, and is otherwise the same.
