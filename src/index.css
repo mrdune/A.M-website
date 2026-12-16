@@ -230,7 +230,7 @@
   .rise.in { clip-path: inset(-10%); transform: none; }
 
   /* ---------- the portrait that follows the pointer over the list of services ---------- */
-  .float-img { position: fixed; left: 0; top: 0; width: clamp(220px, 22vw, 340px); aspect-ratio: 3/4; z-index: 20; pointer-events: none; opacity: 0; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); transition: opacity .4s, clip-path .7s var(--ease-lux); will-change: transform; }
+  .float-img { position: fixed; left: 0; top: 0; width: clamp(160px, 15.5vw, 240px); aspect-ratio: 3/4; z-index: 20; pointer-events: none; opacity: 0; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); transition: opacity .4s, clip-path .7s var(--ease-lux); will-change: transform; }
   .float-img.is-on { opacity: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   @media (width < 901px) { .float-img { display: none; } }
 
