@@ -1,55 +1,69 @@
-/* Photoshoot: four prints hung at different depths.
-
-   Each print is unveiled from its foot as it comes into view, and then drifts a little faster or
-   slower than the page, so the four move against one another as you scroll.
-   On a phone they are two staggered columns (four across when the phone is held sideways). */
+/* 04, photoshoot: four prints in rounded frames, set at different heights and drifting at different speeds
+   as you scroll, so the row has depth. Under them, a card lists the kinds of shoot, each with a small drawn mark. */
 import { useRef } from 'react';
 import { SHOOT } from '../content.js';
-import { Fade, LEDE, Photo, Rise, TITLE, Unveil, cx, useDrift } from './ui.jsx';
+import { Fade, LEDE, Label, Photo, Rise, SECTION, TITLE, cx, useDrift } from './ui.jsx';
 
-/* each print's shape, and how deep it hangs (deeper prints drift further; a negative depth drifts the other way) */
-const RATIO = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-square', 'aspect-[4/5]'];
-const DEPTH = [-.05, .1, -.14, .06];
+/* where each print sits: its shape, how far down it starts, and how fast it drifts */
+const PLACES = [
+  { shape: 'aspect-[3/4]', drop: 'desk:mt-[9vw]', depth: .05 },
+  { shape: 'aspect-[4/5]', drop: '', depth: -.04 },
+  { shape: 'aspect-square', drop: 'desk:mt-[15vw]', depth: .08 },
+  { shape: 'aspect-[4/5]', drop: 'desk:mt-[4vw]', depth: -.02 },
+];
 
-function Print({ i, className }) {
-  const shot = SHOOT.shots[i], ref = useRef(null);
-  useDrift(ref, DEPTH[i]);
+/* a small line drawing for each kind of shoot, in the order of SHOOT.facts */
+const MARKS = [
+  <path key="a" d="M5 4h14v16H5zM8 8h8M8 11h8M8 14h5" />,                                 // a magazine
+  <path key="b" d="M4 8h16v11H4zM8 8V6h8v2M12 11v5M9.5 13.5h5" />,                       // a campaign: the kit
+  <path key="c" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c1-4 4-6 7-6s6 2 7 6" />,       // a portfolio: the sitter
+  <path key="d" d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z" />, // before the wedding
+];
+
+function Print({ shot, place, i }) {
+  const inner = useRef(null);
+  useDrift(inner, place.depth);
   return (
-    <div ref={ref} className={cx('will-change-transform', className)}>
-      {/* the fine line is the mount; the photograph is unveiled inside it */}
-      <div className="outline outline-offset-[9px] outline-hair">
-        <Unveil className={RATIO[i]}>
-          <Photo tone={shot.tone} label={shot.label} src={shot.photo} alt={shot.alt} />
-        </Unveil>
+    <Fade as="figure" wait={i * 90} className={cx('settle', place.drop)}>
+      <div className={cx('overflow-hidden rounded-[24px]', place.shape)}>
+        <div ref={inner} className="size-full">
+          <Photo tone={shot.tone} src={shot.photo} alt={shot.alt} className="size-full" sizes="(min-width: 901px) 24vw, 50vw" />
+        </div>
       </div>
-    </div>
+      <figcaption className="mt-3 flex items-center gap-3 text-[14.5px] text-soft">
+        <span className="tabular-nums opacity-70">{String(i + 1).padStart(2, '0')}</span>{shot.label}
+      </figcaption>
+    </Fade>
   );
 }
 
 export default function Photoshoot() {
   return (
-    <section id="photoshoot" className="on-powder relative pt-[clamp(90px,15vh,200px)] pb-[clamp(100px,17vh,230px)]" data-ground="powder" aria-labelledby="shoot-title">
-      <div className="measure">
-        <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-[clamp(28px,6vw,110px)] max-desk:grid-cols-[1fr]">
-          <header>
-            <Rise as="h2" id="shoot-title" text="Photoshoot" className={TITLE} />
-            <Rise text={SHOOT.lede} className={cx(LEDE, 'mt-[clamp(20px,3.6vh,40px)] max-w-[35ch]')} />
-            {/* the kinds of shoot, each under a fine line, with the diamond from the back of the card */}
-            <ul className="mt-[clamp(28px,5vh,56px)] grid max-w-[640px] grid-cols-[1fr_1fr] gap-x-[clamp(20px,3vw,44px)] max-[520px]:grid-cols-[1fr]">
-              {SHOOT.facts.map((fact, i) => (
-                <Fade as="li" key={fact} wait={i * 90} className="relative border-t border-hair py-3.5 pl-[22px] text-[length:clamp(16px,1.15vw,19px)] before:absolute before:top-[1.42em] before:left-0.5 before:size-[6px] before:rotate-45 before:bg-metal">{fact}</Fade>
-              ))}
-            </ul>
-          </header>
-          <Print i={1} className="mt-[clamp(10px,4vh,60px)] max-desk:hidden" />
+    <section id="photoshoot" className="paper" data-bar="paper" aria-labelledby="shoot-title">
+      <div className={SECTION}>
+        <div className="grid grid-cols-[1fr_1fr] items-end gap-x-[clamp(40px,7vw,120px)] gap-y-8 max-desk:grid-cols-[1fr]">
+          <div>
+            <Label num="04">Photoshoot</Label>
+            <Rise as="h2" id="shoot-title" text="Made for the lens." className={cx(TITLE, 'mt-[clamp(22px,3.4vh,36px)]')} />
+          </div>
+          <Fade as="p" className={cx(LEDE, 'max-w-[44ch]')} wait={120}>{SHOOT.lede}</Fade>
         </div>
 
-        <div className="mt-[clamp(56px,11vh,140px)] grid grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)] items-start gap-x-[clamp(28px,5vw,90px)] max-desk:mt-12 max-desk:grid-cols-[1fr_1fr] max-desk:gap-x-[26px] max-desk:gap-y-[34px] short:grid-cols-[repeat(4,1fr)]">
-          <Print i={0} />
-          <Print i={1} className="mt-11 hidden max-desk:block short:mt-0" />
-          <Print i={2} className="mt-[clamp(80px,26vh,300px)] max-desk:mt-0" />
-          <Print i={3} className="-mt-[clamp(0px,9vh,110px)] max-desk:mt-11 short:mt-0" />
+        <div className="mt-[clamp(48px,9vh,96px)] grid grid-cols-4 items-start gap-[clamp(14px,1.6vw,26px)] max-desk:grid-cols-2 max-desk:gap-y-8">
+          {SHOOT.shots.map((shot, i) => <Print key={shot.photo} shot={shot} place={PLACES[i]} i={i} />)}
         </div>
+
+        <Fade className="mt-[clamp(56px,10vh,110px)] grid grid-cols-[.8fr_2.2fr] items-center gap-8 rounded-[28px] border border-line bg-card px-[clamp(22px,3vw,48px)] py-[clamp(24px,4vh,40px)] max-desk:grid-cols-[1fr]">
+          <p className="display text-[length:clamp(24px,2vw,32px)] leading-[1.15]">Kinds of shoot</p>
+          <ul className="grid grid-cols-4 gap-6 max-desk:grid-cols-2">
+            {SHOOT.facts.map((fact, i) => (
+              <li key={fact} className="grid content-start gap-3 text-[16px] leading-[1.4]">
+                <svg viewBox="0 0 24 24" className="size-7 text-accent" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">{MARKS[i]}</svg>
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </Fade>
       </div>
     </section>
   );

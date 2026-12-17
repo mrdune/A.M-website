@@ -8,8 +8,8 @@
    Each returns a function that removes the callback, for the effect's clean-up.
 
    Three things are run from here for every section, so they behave the same everywhere:
-     arrive(el)       marks an element "in" the first time it comes up the screen (headings rise, pictures unveil)
-     the ground       the colour behind the page, which changes from room to room as you scroll
+     arrive(el)       marks an element "in" the first time it comes up the screen (headings rise, cards settle)
+     the bar's tone   whether the bar at the top is over a photograph or over the paper (data-bar on each section)
      smooth scroll    on a computer the mouse wheel glides instead of stepping (Lenis)
 
    Nothing here re-renders React. Sections write straight to the DOM through refs, which is what
@@ -27,9 +27,9 @@ export const span = (v, a, b) => clamp((v - a) / (b - a));
 const client = typeof window !== 'undefined';
 export const reduced = client && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const fine = client && matchMedia('(hover:hover) and (pointer:fine)').matches;
-/* a phone or tablet: nothing hovers, so what follows the pointer on a computer follows the scroll instead */
+/* a phone or tablet: nothing hovers */
 export const touch = client && matchMedia('(hover: none), (pointer: coarse)').matches;
-export const T0 = client ? performance.now() : 0;   // when the page's script started: the loader counts from here
+export const T0 = client ? performance.now() : 0;   // when the page's script started: the opening counts from here
 
 /* Shared state, updated once per frame before the sections run. */
 export const S = {
@@ -37,11 +37,10 @@ export const S = {
   scrollY: 0, lastY: 0, vel: 0, time: 0,
   mouse: { x: 0, y: 0, sx: 0, sy: 0, moved: false },   // sx, sy trail the pointer
   heroH: 0,                 // the opening section's height (set by Hero)
-  left: false,              // the loading screen has gone
-  hold: true,               // the page may not scroll: the loading screen is up
+  left: false,              // the opening curtain has lifted
+  hold: true,               // the page may not scroll: the curtain is down
   menuOpen: false,
-  over: null,               // 'ink' or 'powder' while a pinned section covers the top of the screen with its own ground, else null
-  tone: 'ink',              // the ground under the bar at the top: the bar reads it to stay legible
+  bar: 'photo',             // what the bar at the top stands over: 'photo' or 'paper'
   lenis: null,
 };
 if (client) {
@@ -60,10 +59,6 @@ export const onFirstMove = add(firsts);
 
 export const docTop = el => el.getBoundingClientRect().top + window.scrollY;
 
-/* How far a block has travelled up the screen, 0 to 1. top and h are its cached position and height;
-   it starts when its top passes the fraction a of the window's height and ends around the fraction b. */
-export const through = (top, h, a, b) => clamp((S.H * a - (top - S.scrollY)) / (S.H * (a - b) + h * .5));
-
 /* ---------- arriving: an element gets the class "in" the first time its top comes this far up the screen ---------- */
 const waiting = new Set();
 /* at is a fraction of the window's height: .88 means "when its top is 12% above the foot of the screen".
@@ -77,7 +72,7 @@ export function arrive(el, { at = .88, then } = {}) {
 }
 function placeArrivals() { waiting.forEach(item => { item.top = docTop(item.el); }); }
 function checkArrivals() {
-  if (!S.left) return;   // nothing arrives behind the loading screen
+  if (!S.left) return;   // nothing arrives behind the curtain
   waiting.forEach(item => {
     if (item.top - S.scrollY >= S.H * item.at) return;
     waiting.delete(item);
@@ -86,51 +81,59 @@ function checkArrivals() {
   });
 }
 
-/* ---------- the ground: the colour behind the page ----------
-   Each section says which ground it stands on (data-ground). As the line between two sections travels up
-   the screen the colour behind the page turns from one to the other, like the light changing between rooms.
-   data-ground-at="1" moves that line one screen further down the section (for a pinned section that covers
-   the change with a ground of its own). */
-const GROUND = { powder: [239, 227, 214], ink: [7, 6, 5], garnet: [70, 12, 24] };
-let rooms = [], backdrop = null, painted = '';
-function placeRooms() {
-  rooms = [...document.querySelectorAll('[data-ground]')].map(el => ({
-    name: el.dataset.ground,
-    top: docTop(el) + S.H * (parseFloat(el.dataset.groundAt) || 0),
-  }));
+/* ---------- the bar's tone ----------
+   Each section says what it is under the bar: data-bar="photo" (a full-screen photograph, so pale words)
+   or "paper" (the page's own colour, so the words take the theme's ink). */
+let areas = [];
+function placeAreas() {
+  areas = [...document.querySelectorAll('[data-bar]')].map(el => ({ kind: el.dataset.bar, top: docTop(el), bottom: docTop(el) + el.offsetHeight }));
 }
-function paintGround() {
-  if (!rooms.length) return;
-  let c = GROUND[rooms[0].name], tone = rooms[0].name;
-  for (let i = 1; i < rooms.length; i++) {
-    const y = rooms[i].top - S.scrollY;
-    if (y > S.H) break;
-    const t = smooth(clamp((S.H * .8 - y) / (S.H * .44))), to = GROUND[rooms[i].name];
-    if (t > 0) c = [lerp(c[0], to[0], t), lerp(c[1], to[1], t), lerp(c[2], to[2], t)];
-    if (y < S.H * .58) tone = rooms[i].name;   // the bar changes with the ground, halfway through the turn
-  }
-  S.tone = S.over || tone;
-  if (!backdrop) return;
-  const css = `rgb(${c[0] | 0} ${c[1] | 0} ${c[2] | 0})`;
-  if (css !== painted) { painted = css; backdrop.style.backgroundColor = css; }
+function readBar() {
+  const y = S.scrollY + 36;
+  for (const a of areas) if (y >= a.top && y < a.bottom) { S.bar = a.kind; return; }
+  S.bar = 'paper';
+}
+
+/* ---------- day and night ----------
+   Day is the warm paper of the design; night is the visiting card's black and gold. The choice is kept for the
+   next visit (index.html applies it before the page is drawn). from, if given, is a point on the screen: the new
+   colour spreads from there across the screen like a curtain, then the curtain fades to show the page in it. */
+export function theme(next, from) {
+  const root = document.documentElement;
+  if (next === undefined) return root.dataset.theme === 'night' ? 'night' : 'day';
+  const apply = () => {
+    if (next === 'night') root.dataset.theme = 'night'; else delete root.dataset.theme;
+    try { localStorage.setItem('theme', next); } catch { /* private windows may refuse */ }
+  };
+  if (reduced || !from || !document.body.animate) { apply(); return next; }
+  const veil = document.createElement('div');
+  veil.className = 'veil';
+  veil.dataset.to = next;
+  document.body.append(veil);
+  const r = Math.ceil(Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y)));
+  const at = `at ${from.x.toFixed(0)}px ${from.y.toFixed(0)}px`;
+  veil.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${r}px ${at})` }], { duration: 800, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' })
+    .finished.then(() => { apply(); return veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease', fill: 'forwards' }).finished; })
+    .finally(() => veil.remove());
+  return next;
 }
 
 /* ---------- moving the page ---------- */
 /* Scroll to a place on the page: an element, or a number of pixels from the top. */
 export function scrollTo(target, { instant = false } = {}) {
   const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY;
-  if (S.lenis) S.lenis.scrollTo(top, instant ? { immediate: true, force: true } : { duration: 1.5, force: true });
+  if (S.lenis) S.lenis.scrollTo(top, instant ? { immediate: true, force: true } : { duration: 1.6, force: true });
   else window.scrollTo({ top, behavior: instant || reduced ? 'auto' : 'smooth' });
 }
 
-export function relayout() { layouts.forEach(fn => fn(S)); placeRooms(); placeArrivals(); }
+export function relayout() { layouts.forEach(fn => fn(S)); placeAreas(); placeArrivals(); }
 export function resize() {
   S.W = document.documentElement.clientWidth; S.H = innerHeight;
   sizes.forEach(fn => fn(S));
   relayout();
 }
 
-let raf = 0, foilX = .5;
+let raf = 0;
 function frame(time) {
   const m = S.mouse;
   S.time = time;
@@ -138,15 +141,9 @@ function frame(time) {
   S.scrollY = window.scrollY;
   S.vel = lerp(S.vel, S.scrollY - S.lastY, .2);
   m.sx = lerp(m.sx, m.x, .09); m.sy = lerp(m.sy, m.y, .09);
-
+  readBar();
   frames.forEach(fn => fn(S, time));
   checkArrivals();
-  paintGround();
-
-  if (fine && !reduced) {   // the gold foil's highlight follows the pointer across the page
-    const fx = m.sx / S.W;
-    if (Math.abs(fx - foilX) > .003) { foilX = fx; document.body.style.setProperty('--mx', (1 - fx).toFixed(3)); }
-  }
   S.lastY = S.scrollY;
   raf = requestAnimationFrame(frame);
 }
@@ -156,12 +153,9 @@ export function start() {
   const ac = new AbortController(), root = document.documentElement;
   // "js" lets the stylesheet hide what is waiting to arrive; without script everything is simply there
   root.classList.add('js');
-  if (!reduced) {
-    root.classList.add('moves');
-    backdrop = document.getElementById('ground');
-  }
+  if (!reduced) root.classList.add('moves');
   if (fine && !reduced) {
-    S.lenis = new Lenis({ autoRaf: false, lerp: .1, wheelMultiplier: 1, virtualScroll: () => !(S.hold || S.menuOpen) });
+    S.lenis = new Lenis({ autoRaf: false, lerp: .09, wheelMultiplier: 1, virtualScroll: () => !(S.hold || S.menuOpen) });
     root.classList.add('glides');
   }
   addEventListener('pointermove', e => {
@@ -183,6 +177,5 @@ export function start() {
     ac.abort(); if (ro) ro.disconnect(); cancelAnimationFrame(raf);
     if (S.lenis) { S.lenis.destroy(); S.lenis = null; }
     root.classList.remove('js', 'moves', 'glides');
-    backdrop = null; painted = '';
   };
 }

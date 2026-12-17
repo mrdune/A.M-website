@@ -2,10 +2,10 @@
    scroll and pointer motion in motion/engine.js, which each section plugs into. */
 import { useEffect } from 'react';
 import { start } from './motion/engine.js';
-import Loader from './components/Loader.jsx';
+import Intro from './components/Intro.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
-import Welcome from './components/Welcome.jsx';
+import Artist from './components/Artist.jsx';
 import Services from './components/Services.jsx';
 import Bridal from './components/Bridal.jsx';
 import Photoshoot from './components/Photoshoot.jsx';
@@ -21,13 +21,11 @@ export default function App() {
 
   return (
     <>
-      {/* the colour behind the page: it changes from room to room as you scroll (motion/engine.js) */}
-      <div id="ground" aria-hidden="true" />
-      <Loader />
+      <Intro />
       <Nav />
       <main id="top" className="overflow-x-clip">
         <Hero />
-        <Welcome />
+        <Artist />
         <Services />
         <Bridal />
         <Photoshoot />

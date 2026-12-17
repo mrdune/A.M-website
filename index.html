@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aisha Makeover, makeup artist for brides, shoots and film</title>
 <meta name="description" content="Aisha Makeover is a makeup artist for brides, photoshoots, film and television. See the work and request a date.">
-<meta name="theme-color" content="#070605">
+<meta name="theme-color" content="#1a0f0b">
 <!-- phones: the site makes its own phone link; the browser is not to turn other numbers into links -->
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070605'/%3E%3Cpath d='M32 7 57 32 32 57 7 32Z' fill='%2313100c' stroke='%23e0b64a' stroke-width='3'/%3E%3Cpath d='M32 20c5 7 5 15 0 22-5-7-5-15 0-22Z' fill='none' stroke='%23e0b64a' stroke-width='2.4'/%3E%3C/svg%3E">
-<!-- without script: no loading screen, the bar is visible, and the opening is one screen tall -->
-<noscript><style>#loader{display:none}.is-loading .nav{opacity:1}.nav{position:absolute}.nav [aria-controls=menu]{visibility:hidden}.hero{height:100vh}</style></noscript>
+<!-- night, if it was chosen on an earlier visit: set before anything is drawn, so the page never flashes to day -->
+<script>try{if(localStorage.getItem('theme')==='night')document.documentElement.dataset.theme='night'}catch(e){}</script>
+<!-- without script: no opening curtain, the page scrolls, the bar is visible (without its switch and menu), and the opening is one screen tall -->
+<noscript><style>#intro{display:none}body.is-loading{overflow:visible}.is-loading .nav{opacity:1}.nav{position:absolute}.nav button{visibility:hidden}.hero{height:100vh}</style></noscript>
 </head>
 <body class="is-loading">
 <!-- "npm run build" writes the page's HTML in here, so it is in the file before any script runs -->
@@ -19,8 +21,8 @@
      "npm run build" leaves this block out of dist/index.html. -->
 <script>
 if (location.protocol === 'file:') {
-  document.body.style.background = '#070605';
-  document.body.innerHTML = '<p style="max-width:34em;margin:18vh auto;padding:0 24px;font:20px/1.5 Georgia,serif;color:#ece5d4">This is the source page of the site, so there is nothing to see here. Open <a style="color:#f6e2a0" href="dist/index.html">dist/index.html</a> for the finished site, or run <code>npm run dev</code> for a live preview.</p>';
+  document.body.style.background = '#1a0f0b';
+  document.body.innerHTML = '<p style="max-width:34em;margin:18vh auto;padding:0 24px;font:20px/1.5 Georgia,serif;color:#f2e8dc">This is the source page of the site, so there is nothing to see here. Open <a style="color:#d4a664" href="dist/index.html">dist/index.html</a> for the finished site, or run <code>npm run dev</code> for a live preview.</p>';
 }
 </script>
 <!-- /only-in-source -->

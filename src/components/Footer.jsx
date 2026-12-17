@@ -1,42 +1,58 @@
-/* The footer: the name as it is on the card, very large, inside a last arch drawn in the card's double gold line.
-   The arch draws from its crown down both sides as you reach it and each letter rises into place; then the
-   tagline and the practical lines. Everything inside the arch is sized from the arch's own width (cqw).
-   On a phone the footer leaves room for the button at the foot of the screen. */
-import { CONTACT, HERO, NAV } from '../content.js';
-import { Lotus, Rule, cx, useArrive } from './ui.jsx';
+/* The footer: a warm panel with the name and the lotus, the ways to get in touch, where the artist works and
+   the pages; then the name once more, as wide as the page, its letters rising one after another as you reach
+   the foot. The letters are drawn at the typeface's largest optical size on every screen, so the name keeps its
+   proportions and fills the column exactly. */
+import { CONTACT, HERO } from '../content.js';
+import { SECTIONS } from './Nav.jsx';
+import { Lotus, cx, useArrive } from './ui.jsx';
 
-const LINK = 'tap hover:text-champagne touch:active:text-champagne [transition:color_.3s]';
+const HEAD = 'mb-4 text-[13.5px] text-soft';
+const LINK = 'link-line tap w-fit';
+const NAME = 'Aisha Makeover';
 
 export default function Footer() {
-  const arch = useArrive({ at: .86 }), word = useArrive({ at: .96 });
+  const word = useArrive({ at: .98 });
 
   return (
-    <footer className="on-ink relative overflow-x-clip pt-[clamp(64px,12vh,140px)] pb-[26px] text-center max-desk:pb-[calc(78px+env(safe-area-inset-bottom))] short:pb-[26px]" data-ground="ink">
+    <footer className="foot overflow-x-clip pt-[clamp(70px,12vh,130px)] pb-[calc(26px+env(safe-area-inset-bottom,0px))]" data-bar="paper">
       <div className="measure">
-        <div ref={arch} className="foot-arch mx-auto pt-[max(30px,6.2cqw)] pb-[max(26px,5cqw)] short:max-w-[150svh]">
-          {/* the arch itself: two lines and a diamond on the crown */}
-          <span className="foot-arch-line" aria-hidden="true" /><i className="foot-arch-key" aria-hidden="true" />
-          <Lotus draw className="mx-auto w-[max(36px,5.4cqw)]" />
-          {/* pointer-events-none: the letters' glyphs hang below their own line and would otherwise swallow clicks on what follows */}
-          <div ref={word} className="foot-word display pointer-events-none mt-[max(14px,2.5cqw)] overflow-hidden pb-[.06em] pl-[.2em] text-[length:19.4cqw] leading-[.92] font-medium tracking-[.2em] whitespace-nowrap" aria-hidden="true">
-            {[...'AISHA'].map((letter, i) => <span key={i} className="foil" style={{ '--i': i }}>{letter}</span>)}
+        <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] gap-x-[clamp(24px,4vw,64px)] gap-y-12 max-desk:grid-cols-[1fr_1fr]">
+          <div className="max-desk:col-span-full">
+            <Lotus className="w-[46px] text-accent" />
+            <p className="display mt-5 text-[length:clamp(30px,2.6vw,42px)]">{NAME}</p>
+            <p className="mt-3 max-w-[30ch] text-[16px] leading-[1.55] text-soft">{HERO.line}</p>
           </div>
-          <Rule className="mt-[max(8px,1.4cqw)] [--rule:max(44px,14cqw)]" />
-          <p className="mt-[max(8px,1.2cqw)] pl-[.62em] text-[length:max(11px,1.7cqw)] font-normal tracking-[.62em] text-bone uppercase">Makeover</p>
+          <div>
+            <p className={HEAD}>Contact</p>
+            <div className="grid gap-2 text-[16.5px] max-desk:gap-4">
+              <a href={`tel:${CONTACT.tel}`} className={LINK}>{CONTACT.phone}</a>
+              <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={LINK}>{CONTACT.instagram}</a>
+              <a href={`mailto:${CONTACT.email}`} className={LINK}>{CONTACT.email}</a>
+            </div>
+          </div>
+          <div>
+            <p className={HEAD}>Where</p>
+            <p className="text-[16.5px]">{CONTACT.place}</p>
+            <p className="mt-2 max-w-[26ch] text-[15.5px] leading-[1.5] text-soft">{CONTACT.travel}</p>
+          </div>
+          <nav aria-label="Footer" className="max-desk:col-span-full">
+            <p className={HEAD}>On this page</p>
+            <ul className="grid gap-2 text-[16.5px] max-desk:grid-cols-2 max-desk:gap-y-4">
+              {SECTIONS.map(link => <li key={link.href}><a href={link.href} className={LINK}>{link.label}</a></li>)}
+            </ul>
+          </nav>
         </div>
-        <p className="display mt-[clamp(30px,5.5vh,56px)] text-[length:clamp(20px,1.9vw,30px)] text-gold italic">{HERO.tagline}</p>
 
-        <nav aria-label="Footer" className="mt-[clamp(30px,6vh,64px)] flex flex-wrap justify-center gap-x-[clamp(22px,3.4vw,52px)] gap-y-3 text-[13px] font-normal tracking-[.2em] text-soft uppercase">
-          {NAV.map(link => <a key={link.href} href={link.href} className={LINK}>{link.label}</a>)}
-          <a href="#book" className={LINK}>Request a date</a>
-        </nav>
+        {/* the name, as wide as the page (sized from the column's width: cqw) */}
+        <div className="@container mt-[clamp(56px,10vh,110px)]">
+          <div ref={word} className="foot-word display overflow-hidden pb-[.04em] text-center text-[length:17.6cqw] leading-[.86] tracking-[-.045em] [font-variation-settings:'opsz'_144] whitespace-nowrap text-accent" aria-hidden="true">
+            {[...NAME].map((letter, i) => <span key={i} style={{ '--i': i }}>{letter === ' ' ? '\u00a0' : letter}</span>)}
+          </div>
+        </div>
 
-        <div className={cx(
-          'mt-[clamp(30px,6vh,64px)] flex items-center justify-between gap-5 border-t border-hair pt-6 text-[15px] text-soft',
-          'max-[560px]:flex-wrap max-[560px]:justify-center max-[560px]:gap-x-10 max-[560px]:gap-y-3.5',
-        )}>
-          <span className="max-[560px]:order-last max-[560px]:w-full">© 2026 Aisha Makeover</span>
-          <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={LINK}>Instagram</a>
+        <div className={cx('mt-[clamp(18px,3vh,30px)] flex items-center justify-between gap-5 border-t border-line pt-5 text-[14.5px] text-soft', 'max-[560px]:flex-wrap max-[560px]:justify-center max-[560px]:gap-x-10 max-[560px]:gap-y-3')}>
+          <span className="max-[560px]:order-last max-[560px]:w-full max-[560px]:text-center">© 2026 {NAME}</span>
+          <p className="display text-[17px] italic max-[560px]:w-full max-[560px]:text-center">{HERO.tagline}</p>
           <a href="#top" className={LINK}>Back to top</a>
         </div>
       </div>

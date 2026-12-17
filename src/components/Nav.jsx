@@ -1,44 +1,49 @@
-/* The bar across the top, the menu behind it, and on a phone the button that stays at the foot of the screen.
+/* The bar across the top, the menu behind it, and on a phone the bar that stays at the foot of the screen.
 
-   The bar is clear over the opening photograph. Further down it takes the colour of the room it is in
-   (dark words on the pale ground, pale words on the dark ones), slips away while you scroll down and returns
-   the moment you scroll up. The menu is a dark sheet let down from the top, with the links rising into it. */
+   The bar is clear over the full-screen photographs, with pale words; over the paper it turns to the paper's
+   colour, frosted, with the theme's ink. It holds the day and night switch, the way to the booking form and
+   the menu: a dark sheet let down from the top, with the sections in large type and a picture beside them. */
 import { useEffect, useRef, useState } from 'react';
-import { CONTACT, NAV, SERVICES } from '../content.js';
-import { S, docTop, onFrame, onLayout, scrollTo } from '../motion/engine.js';
-import { Button, cx } from './ui.jsx';
+import { CONTACT, SERVICES, BRIDAL, SHOOT, BOOKING, HERO } from '../content.js';
+import { S, docTop, onFrame, onLayout, scrollTo, theme } from '../motion/engine.js';
+import { Pill, cx } from './ui.jsx';
 
-const LINKS = [...NAV, { href: '#book', label: 'Request a date' }];
-/* the picture the menu shows beside each link */
-const PICTURE = { '#bridal': 0, '#photoshoot': 1, '#film': 2, '#process': 3, '#book': 4 };
-const CONTACT_LINK = 'tap [transition:color_.3s] hover:text-champagne touch:active:text-champagne';
+/* the sections, in order, and the picture the menu shows beside each */
+export const SECTIONS = [
+  { href: '#artist', label: 'The artist', photo: HERO.portrait.photo },
+  { href: '#services', label: 'Services', photo: SERVICES[4].photo },
+  { href: '#bridal', label: 'Bridal', photo: BRIDAL.looks[3].photo },
+  { href: '#photoshoot', label: 'Photoshoot', photo: SHOOT.shots[0].photo },
+  { href: '#film', label: 'Film & media', photo: SERVICES[2].photo },
+  { href: '#process', label: 'How it works', photo: BRIDAL.looks[0].photo },
+  { href: '#words', label: 'Kind words', photo: BRIDAL.looks[4].photo },
+  { href: '#book', label: 'Request a date', photo: BOOKING.photo.tall },
+];
+const num = i => String(i + 1).padStart(2, '0');
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [armed, setArmed] = useState(false);   // the menu's pictures are fetched the first time it opens
   const [shown, setShown] = useState(0);
-  const bar = useRef(null), dock = useRef(null);
+  const [mode, setMode] = useState('day');
+  const bar = useRef(null), dock = useRef(null), menuButton = useRef(null);
 
+  useEffect(() => { setMode(theme()); }, []);
   useEffect(() => {
     document.body.classList.toggle('menu-open', open);   // stops the page scrolling behind the menu
     S.menuOpen = open;
-    if (open) { bar.current.removeAttribute('data-hidden'); setArmed(true); }
+    if (open) setArmed(true);
   }, [open]);
 
   useEffect(() => {
     const el = bar.current;
-    let bookTop = 1e9, tone = '';
+    let bookTop = 1e9, kind = '';
     const offLayout = onLayout(() => { const book = document.getElementById('book'); if (book) bookTop = docTop(book); });
-    const offFrame = onFrame(({ scrollY, lastY, H, heroH, menuOpen, tone: ground }) => {
-      el.toggleAttribute('data-solid', scrollY > 24);
-      const now = ground === 'powder' ? 'powder' : 'ink';
-      if (now !== tone) { tone = now; el.dataset.tone = now; }
-      // away while the opening draws back (the name is written large over the window then), and while you scroll down
-      const down = scrollY > lastY + 2, up = scrollY < lastY - 2, opening = scrollY > H * .3 && scrollY < heroH - H * .2;
-      if (menuOpen || scrollY <= H * .3 || (up && !opening)) el.removeAttribute('data-hidden');
-      else if (opening || down) el.setAttribute('data-hidden', '');
-      // the phone's button: from the end of the opening until the booking form comes up the screen
-      dock.current.toggleAttribute('data-on', !menuOpen && scrollY > heroH - H * .5 && scrollY < bookTop - H * .75);
+    const offFrame = onFrame(({ scrollY, H, heroH, menuOpen, bar: under }) => {
+      const now = menuOpen ? 'photo' : under;
+      if (now !== kind) { kind = now; el.dataset.over = now; }
+      // the phone's bar: from the end of the opening until the booking form comes up the screen
+      dock.current.toggleAttribute('data-on', !menuOpen && scrollY > heroH - H * .6 && scrollY < bookTop - H * .7);
     });
 
     // Links within the page, anywhere on it: glide to the section rather than jump.
@@ -50,92 +55,88 @@ export default function Nav() {
       setOpen(false);
       scrollTo(target.id === 'top' ? 0 : target);
     };
-    const key = e => { if (e.key === 'Escape') setOpen(false); };
+    const key = e => { if (e.key === 'Escape') { setOpen(was => { if (was) menuButton.current?.focus(); return false; }); } };
     document.addEventListener('click', go);
     addEventListener('keydown', key);
     return () => { offLayout(); offFrame(); document.removeEventListener('click', go); removeEventListener('keydown', key); };
   }, []);
 
+  /* the new colours spread from the switch itself */
+  const flip = e => {
+    const b = e.currentTarget.getBoundingClientRect();
+    setMode(theme(mode === 'day' ? 'night' : 'day', { x: b.left + b.width / 2, y: b.top + b.height / 2 }));
+  };
+
   return (
     <>
-      <header
-        ref={bar}
-        className="nav fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-5 px-[clamp(18px,3.4vw,52px)] py-[22px] data-solid:py-[13px] max-desk:py-4 max-desk:data-solid:py-2.5"
-      >
-        <button
-          type="button"
-          className="group -ml-2 flex h-11 cursor-pointer items-center gap-3.5 justify-self-start px-2 text-fg"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="menu"
-          onClick={() => setOpen(was => !was)}
-        >
-          <span className="burger relative block h-[15px] w-[26px]"><i /><i /></span>
-          <span className="caps max-desk:hidden" aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
-        </button>
-
-        <a href="#top" aria-label="Aisha Makeover, back to top" className="tap grid justify-items-center gap-[5px] text-center leading-none">
-          <span className="font-display text-[length:clamp(19px,1.7vw,25px)] font-medium tracking-[.34em] pl-[.34em] text-title [font-variation-settings:'opsz'_20]">AISHA</span>
-          <span className="text-[length:clamp(8px,.62vw,9.5px)] font-normal tracking-[.62em] pl-[.62em] text-metal uppercase">Makeover</span>
-        </a>
-
-        <Button href="#book" className="justify-self-end px-[22px] py-[13px] max-desk:hidden">Request a date</Button>
+      <header ref={bar} data-over="photo" className="nav fixed inset-x-0 top-0 z-50">
+        <div className="flex h-[76px] items-center justify-between gap-6 px-[clamp(18px,3.3vw,48px)] max-desk:h-[62px]">
+          <a href="#top" className="nav-mark tap display text-[length:clamp(21px,1.75vw,27px)] tracking-[-.01em] whitespace-nowrap" aria-label="Aisha Makeover, back to top">
+            Aisha Makeover
+          </a>
+          <div className="flex items-center gap-[clamp(10px,1.7vw,26px)]">
+            <button type="button" className="mode flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 text-[15px]" onClick={flip} aria-pressed={mode === 'night'} aria-label="Switch between day and night">
+              <span className={cx('mode-dot', mode === 'night' && 'is-night')} aria-hidden="true"><i /></span>
+              <span className="max-desk:hidden" aria-hidden="true">{mode === 'night' ? 'Night' : 'Day'}</span>
+            </button>
+            <Pill href="#book" kind="bar" className="max-desk:hidden">Request a date</Pill>
+            <button
+              ref={menuButton}
+              type="button"
+              className="menu-button flex h-11 cursor-pointer items-center gap-3 text-[15px]"
+              aria-expanded={open}
+              aria-controls="menu"
+              onClick={() => setOpen(was => !was)}
+            >
+              {/* on the narrowest phones the word is left to screen readers, so the name fits beside it */}
+              <span className="pill-text max-[359px]:sr-only" data-text={open ? 'Close' : 'Menu'}>{open ? 'Close' : 'Menu'}</span>
+              <span className={cx('burger', open && 'is-open')} aria-hidden="true"><i /><i /></span>
+            </button>
+          </div>
+        </div>
       </header>
 
       {/* touch-action: a swipe on the open menu does not scroll the page behind it (pinching to zoom still works) */}
-      <div
-        id="menu"
-        inert={!open}
-        data-lenis-prevent
-        className={cx(
-          'menu on-ink solid fixed inset-0 z-45 grid touch-pinch-zoom grid-cols-[1.1fr_.9fr] overflow-y-auto overscroll-contain',
-          'max-desk:grid-cols-[1fr]',
-          open && 'is-open',
-        )}
-      >
-        <div className="flex min-h-full flex-col justify-between px-[clamp(22px,7vw,120px)] pt-[clamp(96px,17vh,170px)] pb-[clamp(24px,5vh,52px)] short:pt-[76px]">
-          <nav aria-label="Main" className="grid justify-items-start gap-[clamp(2px,1vh,12px)] short:grid-flow-col short:grid-rows-[repeat(3,auto)] short:gap-x-[8vw]">
-            {LINKS.map((link, i) => (
+      <div id="menu" inert={!open} data-lenis-prevent className={cx('menu fixed inset-0 z-45 overflow-y-auto overscroll-contain touch-pinch-zoom', open && 'is-open')}>
+        <div className="measure grid min-h-full grid-cols-[1.15fr_.85fr] items-center gap-10 pt-[clamp(90px,14vh,140px)] pb-[clamp(20px,4vh,40px)] max-desk:grid-cols-[1fr]">
+          <nav aria-label="Main" className="grid justify-items-start">
+            {SECTIONS.map((link, i) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="menu-link display py-[.08em] text-[length:clamp(34px,min(6vw,8.6vh),84px)] text-champagne [transition:color_.4s] hover:text-gold touch:active:text-gold short:text-[length:clamp(24px,min(12svh,6vw),40px)]"
-                onPointerEnter={() => setShown(PICTURE[link.href] ?? 0)}
-                onFocus={() => setShown(PICTURE[link.href] ?? 0)}
+                className={cx('menu-link group flex items-baseline gap-4 py-[.04em] max-desk:py-1', i === shown && 'is-shown')}
+                onPointerEnter={() => setShown(i)}
+                onFocus={() => setShown(i)}
+                style={{ '--i': i }}
               >
-                <span className="w"><span className="wi" style={{ '--i': i }}>{link.label}</span></span>
+                <span className="w-7 text-[13px] tabular-nums opacity-60">{num(i)}</span>
+                <span className="w"><span className="wi display text-[length:clamp(34px,min(5.2vw,7.4vh),78px)] leading-[1.08]">{link.label}</span></span>
               </a>
             ))}
           </nav>
-          <div className="menu-fade mt-10 flex flex-wrap items-center gap-x-9 gap-y-2 border-t border-hair pt-5 text-[16px] text-soft short:mt-4 short:pt-3">
-            <a href={`tel:${CONTACT.tel}`} className={CONTACT_LINK}>{CONTACT.phone}</a>
-            <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={CONTACT_LINK}>{CONTACT.instagram}</a>
-            <a href={`mailto:${CONTACT.email}`} className={CONTACT_LINK}>{CONTACT.email}</a>
-          </div>
-        </div>
-
-        {/* beside the links, the picture for the one under the pointer, in an arched window */}
-        <div className="menu-fade grid place-items-center pt-[10vh] pr-[clamp(22px,7vw,120px)] max-desk:hidden" aria-hidden="true">
-          <div className="arch-frame h-[min(64vh,620px)] aspect-[3/4]">
-            <div className="arch menu-photo ph relative size-full" data-tone="hero">
-              {armed && SERVICES.map((service, i) => (
-                <img key={service.name} src={service.photo} alt="" decoding="async" className={cx(i === shown && 'is-on')} />
+          <div className="menu-photo-wrap justify-self-center max-desk:hidden" aria-hidden="true">
+            <div className="menu-photo ph relative h-[min(64vh,600px)] aspect-[4/5] overflow-hidden rounded-[28px]" data-tone="rose">
+              {armed && SECTIONS.map((link, i) => (
+                <img key={link.href} src={link.photo} alt="" decoding="async" className={cx(i === shown && 'is-on')} />
               ))}
             </div>
+          </div>
+          <div className="menu-foot col-span-full flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-white/15 pt-5 text-[15px] text-[#d9c8b4]">
+            <a href={`tel:${CONTACT.tel}`} className="tap hover:text-white">{CONTACT.phone}</a>
+            <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className="tap hover:text-white">{CONTACT.instagram}</a>
+            <a href={`mailto:${CONTACT.email}`} className="tap hover:text-white">{CONTACT.email}</a>
           </div>
         </div>
       </div>
 
       {/* phones: the way to the booking form stays in reach */}
-      <a
-        ref={dock}
-        href="#book"
-        className="dock caps fixed inset-x-0 bottom-0 z-40 box-content hidden h-[50px] items-center justify-center gap-3.5 border-t border-gold/60 bg-ink pb-[env(safe-area-inset-bottom)] text-champagne max-desk:flex short:hidden touch:active:text-gold"
-      >
-        <i className="size-[6px] rotate-45 bg-gold" aria-hidden="true" />
-        Request a date
-        <i className="size-[6px] rotate-45 bg-gold" aria-hidden="true" />
-      </a>
+      <div ref={dock} className="dock fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 hidden items-center justify-between gap-3 rounded-[22px] py-2.5 pr-2.5 pl-5 max-desk:flex">
+        <div className="leading-tight">
+          <p className="display text-[19px] whitespace-nowrap max-[380px]:text-[16px]">Aisha Makeover</p>
+          <p className="text-[12.5px] opacity-70">Makeup artist</p>
+        </div>
+        <Pill href="#book" kind="fill" className="h-12 px-6 max-[380px]:px-4">Request a date</Pill>
+      </div>
     </>
   );
 }

@@ -1,6 +1,6 @@
 /* Small pieces used by more than one section. */
 import { Fragment, useEffect, useRef } from 'react';
-import { S, arrive, clamp, docTop, fine, onFrame, onLayout, reduced, touch } from '../motion/engine.js';
+import { arrive, clamp, docTop, onFrame, onLayout, reduced } from '../motion/engine.js';
 
 /* Joins class names, skipping anything false: cx('a', open && 'b') */
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
@@ -14,38 +14,22 @@ const LOTUS = [
   'M14 41C24 47 40 47 50 41',
 ];
 
-/* The lotus from the card. pathLength lets it be drawn stroke by stroke; draw makes it do so when it arrives. */
-export function Lotus({ className, draw }) {
-  const ref = useRef(null);
-  useEffect(() => { if (draw) return arrive(ref.current); }, [draw]);
+/* The lotus from the visiting card. pathLength lets it be drawn stroke by stroke (class lotus-draw). */
+export function Lotus({ className }) {
   return (
-    <svg ref={ref} className={cx('lotus', draw && 'lotus-draw', className)} viewBox="0 0 64 48" aria-hidden="true">
+    <svg className={cx('lotus', className)} viewBox="0 0 64 48" aria-hidden="true">
       {LOTUS.map((d, i) => <path key={d} pathLength="1" d={d} style={{ '--i': i }} />)}
     </svg>
   );
 }
 
-/* The wordmark as it is on the card: lotus, AISHA, a ruled diamond, MAKEOVER. Sized from --r0. */
-export function Mark({ as: Tag = 'div', className, ...rest }) {
-  return (
-    <Tag className={cx('mark', className)} {...rest}>
-      <Lotus />
-      <span className="mark-word foil" aria-hidden="true">AISHA</span>
-      <span className="mark-rule" aria-hidden="true"><i /></span>
-      <span className="mark-sub" aria-hidden="true">Makeover</span>
-    </Tag>
-  );
-}
+/* A photograph in its frame. src is a file in public/photos; tall, if given, is the upright cut that
+   upright screens get instead.
 
-/* A photograph in its frame. src is a file in public/photos.
-
-   Behind the picture sits a soft gradient in one of the tones set in index.css. That is what shows
-   while the file is on its way. Leave src out and the gradient stays, with a caption (label) saying
-   which picture goes there. Pictures are fetched as they come near the screen; eager fetches one now.
-   imgRef, if given, is a function that is handed the picture's element, for a section that moves it. */
-export function Photo({ tone, label, src, alt = '', eager, className, imgRef, ...rest }) {
+   Behind the picture sits a soft gradient in one of the tones set in index.css. That is what shows while the
+   file is on its way. Pictures are fetched as they come within three screens; eager fetches one now. */
+export function Photo({ tone, src, tall, alt = '', eager, className, sizes = '100vw', ...rest }) {
   const img = useRef(null);
-  const keep = node => { img.current = node; imgRef?.(node); };
 
   /* a picture that is still on its way fades in when it lands; one that is already there simply shows */
   useEffect(() => {
@@ -59,41 +43,18 @@ export function Photo({ tone, label, src, alt = '', eager, className, imgRef, ..
   }, [src]);
 
   /* Fetched when the frame is within three screens, by the engine's count rather than the browser's own:
-     the browser does not count a picture that is still covered (waiting to be unveiled, or behind another in a pinned section). */
+     the browser does not count a picture that is covered (behind another in a pinned section). */
   useEffect(() => {
     const el = img.current;
     if (!el || eager || reduced) return;
-    return arrive(el.parentNode, { at: 3.2, then: () => { el.loading = 'eager'; } });
+    return arrive(el.closest('.ph'), { at: 3.2, then: () => { el.loading = 'eager'; } });
   }, [src, eager]);
 
+  const picture = <img ref={img} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" sizes={sizes} />;
   return (
-    <div className={cx('ph', className)} data-tone={tone} data-label={src ? undefined : label} {...rest}>
-      {src && <img ref={keep} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+    <div className={cx('ph', className)} data-tone={tone} {...rest}>
+      {tall ? <picture><source media="(orientation: portrait)" srcSet={tall} />{picture}</picture> : picture}
     </div>
-  );
-}
-
-/* Magnetic: the button leans toward the pointer while it is over it, and springs back when it leaves. */
-const lean = e => {
-  if (!fine || reduced) return;
-  const el = e.currentTarget, b = el.getBoundingClientRect();
-  el.style.transform = `translate(${((e.clientX - b.left - b.width / 2) * .22).toFixed(1)}px,${((e.clientY - b.top - b.height / 2) * .34).toFixed(1)}px)`;
-};
-const spring = e => {
-  if (!fine || reduced) return;
-  const el = e.currentTarget;
-  el.style.transition = 'transform .7s cubic-bezier(.16,1,.3,1), color .5s';
-  el.style.transform = '';
-  setTimeout(() => { el.style.transition = ''; }, 700);
-};
-
-/* The site's button: a link when it has an href, otherwise a <button>. fill makes it solid gold. */
-export function Button({ href, fill, className, children, ...rest }) {
-  const Tag = href ? 'a' : 'button';
-  return (
-    <Tag href={href} className={cx('btn', fill && 'btn-fill', className)} onPointerMove={lean} onPointerLeave={spring} {...rest}>
-      <span>{children}</span>
-    </Tag>
   );
 }
 
@@ -133,29 +94,73 @@ export function Rise({ as: Tag = 'p', text, className, at, hold, children, ...re
 }
 
 /* Marks an element "in" the first time it comes into view; the stylesheet decides what that looks like
-   (classes unveil, fade, rule, credit). Returns the ref to put on it. */
+   (classes fade, settle, bars). Returns the ref to put on it. */
 export function useArrive(options) {
   const ref = useRef(null);
   useEffect(() => arrive(ref.current, options), []);
   return ref;
 }
 
-/* A box that is unveiled from its foot when it arrives: wrap a Photo in it. */
-export function Unveil({ className, at, wait, children, ...rest }) {
-  const ref = useArrive({ at });
-  return <div ref={ref} className={cx('unveil', className)} style={wait ? { '--wait': wait + 'ms' } : undefined} {...rest}>{children}</div>;
-}
-
 /* Something that fades up into place when it arrives. */
-export function Fade({ as: Tag = 'div', className, at, wait, children, ...rest }) {
+export function Fade({ as: Tag = 'div', className, at, wait, style, children, ...rest }) {
   const ref = useArrive({ at });
-  return <Tag ref={ref} className={cx('fade', className)} style={wait ? { '--wait': wait + 'ms' } : undefined} {...rest}>{children}</Tag>;
+  return <Tag ref={ref} className={cx('fade', className)} style={wait ? { '--wait': wait + 'ms', ...style } : style} {...rest}>{children}</Tag>;
 }
 
-/* The card's ruled diamond: a short line, a diamond, a short line. It draws out from the centre. */
-export function Rule({ className }) {
+/* A section's number and name, with a short rule between them: 01 —— The artist */
+export function Label({ num, children, className }) {
   const ref = useArrive();
-  return <div ref={ref} className={cx('rule', className)} aria-hidden="true"><i /></div>;
+  return (
+    <p ref={ref} className={cx('label fade flex items-center gap-4 text-[14px] text-soft', className)}>
+      <span className="tabular-nums">{num}</span>
+      <i className="label-rule block h-px w-8 bg-current opacity-50" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/* A figure that counts up from nought when it arrives. The figure itself is in the markup, for readers and
+   for a page without script; the count is drawn over it. */
+export function Count({ value, className }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (reduced) return;
+    const shown = el.querySelector('[data-count]');
+    let raf = 0;
+    shown.textContent = '0';
+    const off = arrive(el, {
+      at: .9,
+      then: () => {
+        const t0 = performance.now();
+        const step = now => {
+          const t = clamp((now - t0) / 1400);
+          shown.textContent = String(Math.round(value * (1 - Math.pow(1 - t, 4))));
+          if (t < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+    });
+    return () => { off(); cancelAnimationFrame(raf); };
+  }, [value]);
+  return <span ref={ref} className={className}><span data-count aria-hidden="true">{value}</span><span className="sr-only">{value}</span></span>;
+}
+
+/* The arrow used on buttons and links. */
+export const Arrow = ({ className }) => (
+  <svg className={cx('arrow', className)} viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
+);
+
+/* The site's rounded button: a link when it has an href, otherwise a <button>.
+   kind: 'fill' (the accent colour), 'line' (an outline in the colour of the words), 'glass' (frosted, over
+   photographs), 'bar' (the bar's: an outline over photographs, filled over the paper). */
+export function Pill({ href, kind = 'line', className, children, ...rest }) {
+  const Tag = href ? 'a' : 'button';
+  return (
+    <Tag href={href} type={href ? undefined : 'button'} className={cx('pill', `pill-${kind}`, className)} {...rest}>
+      <span className="pill-text" data-text={typeof children === 'string' ? children : undefined}>{children}</span>
+    </Tag>
+  );
 }
 
 /* Depth: the element drifts as the page scrolls, faster or slower than the page around it.
@@ -175,36 +180,15 @@ export function useDrift(ref, depth = .08) {
       const move = ((y + height / 2 - H / 2) * depth * (W < 901 ? .5 : 1)).toFixed(1);
       if (move === was) return;
       was = move;
-      el.style.transform = `translate3d(0,${move}px,0)`;
+      el.style.transform = `translate3d(0,${move}px,0) scale(${1 + Math.abs(depth) * 1.6})`;
     });
     return () => { offLayout(); offFrame(); el.style.transform = ''; };
   }, [depth]);
 }
 
-/* Gold foil catches the light. On a computer its highlight follows the pointer (the engine does that for
-   the whole page). A touch screen has no pointer, so there the highlight crosses a heading as the heading
-   travels up the screen: at the right as it arrives at the foot, at the left as it leaves at the top. */
-export function useSheen(ref) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !touch || reduced) return;
-    let top = 0, height = 0, was = -1;
-    const offLayout = onLayout(() => { top = docTop(el); height = el.offsetHeight; });
-    const offFrame = onFrame(({ H, scrollY }) => {
-      const y = top - scrollY;
-      if (y > H || y + height < 0) return;   // off screen
-      const mx = .75 - clamp((y + height / 2) / H) * .6;
-      if (Math.abs(mx - was) < .004) return;
-      was = mx;
-      el.style.setProperty('--mx', mx.toFixed(3));
-    });
-    return () => { offLayout(); offFrame(); };
-  }, []);
-}
+/* the size of a section's heading, and of the paragraph under it */
+export const TITLE = 'display text-[length:clamp(40px,5.2vw,86px)]';
+export const LEDE = 'text-[length:clamp(17px,1.25vw,20px)] leading-[1.6] text-soft';
 
-/* the size of a section's heading, and of the larger paragraph under it */
-export const TITLE = 'display text-title text-[length:clamp(46px,7vw,124px)]';
-export const LEDE = 'text-[length:clamp(20px,1.55vw,27px)] leading-[1.45]';
-
-/* Whether the pointer is a mouse that has moved: sections that follow it check this. */
-export const pointing = () => fine && !reduced && S.mouse.moved;
+/* where the page's own sections sit: a centred column with a fluid margin */
+export const SECTION = 'measure py-[clamp(90px,15vh,170px)]';

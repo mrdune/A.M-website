@@ -1,76 +1,59 @@
 /* Aisha Makeover
 
-   The brand is the visiting card: card black, two golds, the lotus, the diamond and its double border.
-   The design around it is a grand hotel's: tall arched windows, a stone-pale ground that gives way to
-   dark rooms, a didone for the headings and a quiet geometric sans for everything else.
+   The brand is the visiting card: the name, the lotus, black and gold. The design around it is a quiet,
+   cinematic villa site: warm paper, full-screen photographs you walk into as you scroll, frosted cards over
+   them, rounded frames and pills, a soft serif for the headings and a plain sans for everything else.
+   Day is the warm paper; night is the card's own black and gold (the switch in the bar).
 
    Layout, type, colour and spacing are mostly Tailwind utilities written on the components.
-   This file holds the design tokens and the pieces that are easier to read as named classes:
-   the doors of the loading screen, the arch, the button, and each section's moving parts. */
+   This file holds the design tokens and the pieces that are easier to read as named classes. */
 /* class names are looked for in this folder only, so words in README.md and the like never become styles */
 @import "tailwindcss" source(".");
 
 /* The two typefaces, kept with the site (src/fonts) so nothing is fetched from elsewhere.
-   Bodoni Moda: headings, names, the quote. Jost: everything you read at length, and the small capitals. */
-@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("./fonts/bodoni-moda-latin-opsz-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("./fonts/bodoni-moda-latin-opsz-italic.woff2") format("woff2"); }
-@font-face { font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/jost-latin-wght-normal.woff2") format("woff2"); }
+   Fraunces: headings, names, the quote. Its optical size follows the type size by itself, so the large
+   headings get the fine hairlines and the small ones stay sturdy. Instrument Sans: everything else. */
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/fraunces-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("./fonts/fraunces-latin-opsz-italic.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); }
 
 @theme {
-  --color-ink: #070605;        /* card black */
-  --color-night: #120e0a;      /* a panel on black: the doors, the booking card */
-  --color-gold: #e0b64a;       /* the card's border gold */
-  --color-champagne: #f6e2a0;  /* the pale gold of the wordmark */
-  --color-brass: #7a5c1c;      /* gold as it has to be on the pale ground, to stay readable */
-  --color-powder: #efe3d6;     /* the pale ground: face powder, and the stone of a palace hotel */
-  --color-shell: #f8f1e8;      /* a lighter panel on the pale ground */
-  --color-garnet: #460c18;     /* bridal red, deep: one room only */
-  --color-bone: #ece5d4;       /* text on the dark grounds */
-  --color-kohl: #1b1512;       /* text on the pale ground */
-  --color-cream: #fff6dc;
-  --color-alert: #e9907a;
-
-  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "Times New Roman", serif;
-  --font-sans: "Jost", "Century Gothic", Futura, "Trebuchet MS", sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 
   --ease-lux: cubic-bezier(.16, 1, .3, 1);
-  --ease-door: cubic-bezier(.76, 0, .18, 1);
+  --ease-sheet: cubic-bezier(.76, 0, .24, 1);
 
   /* the design is drawn in pixels: gap-10 is 40px whatever the browser's font size */
   --spacing: 4px;
 
   /* one breakpoint: below it the site is the phone layout (use max-desk:) */
   --breakpoint-desk: 901px;
-
-  --animate-cue: cue 2.4s var(--ease-lux) infinite;
-  @keyframes cue { 0% { transform: scaleY(0); transform-origin: top } 55% { transform: scaleY(1); transform-origin: top } 56% { transform-origin: bottom } 100% { transform: scaleY(0); transform-origin: bottom } }
 }
 
-/* What a section's words and lines are drawn in depends on the ground it stands on (see .on-ink and the others):
-   text-fg, text-soft, text-metal, text-title, border-hair. "inline" makes each utility read the section's own value. */
+/* The colours change with day and night, and inside the dark room and over photographs (see below), so each
+   utility reads the variable where it is used: text-ink, text-soft, text-accent, border-line, bg-card... */
 @theme inline {
-  --color-fg: var(--fg);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
   --color-soft: var(--soft);
-  --color-metal: var(--metal);
-  --color-title: var(--title);
-  --color-hair: var(--hair);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
 }
 
 /* states set on <body> while the page loads, usable as variants: loading:opacity-0 */
 @custom-variant loading (&:where(.is-loading *));
 @custom-variant ready (&:where(.is-ready *));
-/* hover: is Tailwind's own, so it applies only where the device can hover. touch: is for the others, e.g. touch:active:text-gold */
+/* hover: is Tailwind's own, so it applies only where the device can hover. touch: is for the others */
 @custom-variant touch {
   @media (hover: none), (pointer: coarse) { @slot; }
 }
-/* A phone held sideways: wide, and too short for anything tall. short:grid-cols-2 */
-@custom-variant short {
-  @media (orientation: landscape) and (height < 600px) and (width < 901px), (orientation: landscape) and (height < 600px) and (pointer: coarse) { @slot; }
-}
 
-/* the page's measure: a centred column with a fluid margin */
+/* the page's measure: a wide column with a fluid margin, the same as the bar's */
 @utility measure {
-  width: min(1360px, 100% - 2 * var(--gutter));
+  width: min(1440px, 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
@@ -78,53 +61,52 @@
 @utility tap {
   @media (pointer: coarse) {
     position: relative;
-    &::after { content: ""; position: absolute; inset: var(--tap, -11px -12px); }
+    &::after { content: ""; position: absolute; inset: var(--tap, -9px -8px); }
   }
 }
 
-/* Headings: the didone, set a little sturdier than its largest cut so the hairlines hold on a screen */
+/* Headings: the serif, light, set a little tight */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-variation-settings: "opsz" 28;
-  letter-spacing: -.012em;
+  font-weight: 330;
+  letter-spacing: -.02em;
   line-height: 1;
-}
-/* Small capitals: bar, buttons, labels on the form */
-@utility caps {
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 12px;
-  letter-spacing: .22em;
-  text-transform: uppercase;
 }
 
 @layer base {
   :root {
-    --mx: .5;                            /* where the foil highlight sits; follows the pointer, or the scroll on a touch screen */
-    --gutter: clamp(22px, 5.4vw, 96px);
-    /* A phone's browser hides its bars as you scroll, so the screen has two heights. 100vh is the taller one;
-       100svh the shorter, with the bars showing. --bar is the difference. It is 0 on a computer. */
-    --bar: 0px;
-    --dock: 0px;                         /* the height of the phone's "Request a date" bar, where there is one */
-    --r0: min(25vh, 34vw);               /* the size of the diamond on the loading screen's doors */
+    --gutter: clamp(18px, 3.3vw, 48px);
+    --dock: 0px;                         /* the height of the phone's "Request a date" bar, and the gap under it */
+
+    /* day: warm paper, espresso ink, a saddle-brown accent */
+    --t-paper: #f2e8dc; --t-card: #ebdecd; --t-line: rgb(110 70 40 / .2); --t-ink: #26170e; --t-soft: #6f5544;
+    --t-accent: #7a4422; --t-on-accent: #f7efe4; --t-foot: #e7d6c0;
+    /* the dark room (film and media), and the menu */
+    --room: #1a0f0b; --room-card: #26170f; --room-line: rgb(242 232 220 / .15); --room-ink: #f2e8dc; --room-soft: #bba48e; --room-accent: #d4a664;
+
+    --paper: var(--t-paper); --card: var(--t-card); --line: var(--t-line); --ink: var(--t-ink); --soft: var(--t-soft);
+    --accent: var(--t-accent); --on-accent: var(--t-on-accent); --foot: var(--t-foot);
+    color-scheme: light;
   }
-  @supports (height: 100svh) {
-    :root { --bar: calc(100vh - 100svh); --r0: min(25svh, 34vw); }
+  /* night: the visiting card, black and gold */
+  :root[data-theme="night"] {
+    --t-paper: #0d0907; --t-card: #17110c; --t-line: rgb(216 176 90 / .2); --t-ink: #efe4d3; --t-soft: #a8937c;
+    --t-accent: #d8b05a; --t-on-accent: #1a120b; --t-foot: #120d09;
+    --room: #18110c; --room-card: #21170f; --room-accent: #d8b05a;
+    color-scheme: dark;
   }
   @media (width < 901px) {
-    :root { --dock: calc(51px + env(safe-area-inset-bottom, 0px)); }
+    :root { --dock: calc(84px + env(safe-area-inset-bottom, 0px)); }
   }
-  @media (orientation: landscape) and (height < 600px) {
-    :root { --dock: 0px; }               /* held sideways there is no room for the bar, so it is not shown */
-  }
-  html { background: var(--color-powder); scrollbar-color: #5c4a1f var(--color-ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+  html { background: var(--paper); scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) var(--paper); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   html.glides, html.glides body { height: auto; }   /* smooth scrolling (Lenis) wants the page's natural height */
-  body { font-family: var(--font-sans); font-weight: 300; font-size: clamp(17px, .42vw + 13px, 19.5px); line-height: 1.62; color: var(--color-kohl); -webkit-font-smoothing: antialiased; }
-  body.menu-open { overflow: hidden; }
+  body { font-family: var(--font-sans); font-size: clamp(16.5px, .3vw + 13.5px, 18.5px); line-height: 1.6; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body.is-loading, body.menu-open { overflow: hidden; }
   @supports not (overflow: clip) { body { overflow-x: hidden; } }
-  ::selection { background: var(--color-gold); color: var(--color-ink); }
-  :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  :focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  button { color: inherit; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -132,365 +114,233 @@
 }
 
 @layer components {
-  /* ---------- grounds: what words and lines are drawn in on each ----------
-     Without script each section paints its own ground. With it, the sections are clear and one layer
-     behind the page (#ground) changes colour between them (src/motion/engine.js); "solid" keeps a panel's own. */
-  .on-ink, .in-ink { --fg: var(--color-bone); --soft: #a69b86; --metal: var(--color-gold); --title: var(--color-champagne); --hair: rgb(224 182 74 / .3); color: var(--fg); }
-  .on-powder, .in-powder { --fg: var(--color-kohl); --soft: #675b4e; --metal: var(--color-brass); --title: var(--color-kohl); --hair: rgb(122 92 28 / .36); color: var(--fg); }
-  .on-garnet { --fg: #f6ead6; --soft: #d9bfa8; --metal: var(--color-gold); --title: var(--color-champagne); --hair: rgb(246 226 160 / .32); color: var(--fg); }
-  /* on-… stands on that ground and paints it; in-… only takes its colours for words and lines */
-  .on-ink { background: var(--color-ink); } .on-powder { background: var(--color-powder); } .on-garnet { background: var(--color-garnet); }
-  .moves :is(.on-ink, .on-powder, .on-garnet):not(.solid) { background: none; }
-  #ground { position: fixed; inset: 0; z-index: -1; background: var(--color-powder); display: none; }
-  .moves #ground { display: block; }
-
-  /* gold foil text: the highlight slides with the pointer */
-  .foil {
-    background: linear-gradient(100deg, #b88a2a 0%, #e0b64a 22%, #fff3c4 46%, #e9c765 58%, #a97c22 82%, #e0b64a 100%);
-    background-size: 260% 100%;
-    background-position: calc(var(--mx) * 100%) 0;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* ---------- grounds ---------- */
+  .paper { background: var(--paper); color: var(--ink); }
+  /* the one dark room: film and media */
+  .room {
+    --paper: var(--room); --card: var(--room-card); --line: var(--room-line); --ink: var(--room-ink); --soft: var(--room-soft);
+    --accent: var(--room-accent); --on-accent: var(--room);
+    background: var(--paper); color: var(--ink);
   }
+  /* words straight on a photograph */
+  .on-photo { --ink: #f7efe4; --soft: rgb(247 239 228 / .8); --line: rgb(247 239 228 / .3); --accent: #f7efe4; --on-accent: #26170e; color: var(--ink); }
+  /* a pale card on a photograph takes the page's own colours back */
+  .book-card { --paper: var(--t-paper); --card: var(--t-card); --line: var(--t-line); --ink: var(--t-ink); --soft: var(--t-soft); --accent: var(--t-accent); --on-accent: var(--t-on-accent); }
+  .foot { background: var(--foot); color: var(--ink); }
 
-  /* the same foil on a heading whose words rise: each word carries its own */
-  .foil-words .wi { background: linear-gradient(100deg, #b88a2a 0%, #e0b64a 22%, #fff3c4 46%, #e9c765 58%, #a97c22 82%, #e0b64a 100%); background-size: 260% 100%; background-position: calc(var(--mx) * 100%) 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* the curtain that carries the switch between day and night (engine.js) */
+  .veil { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: #f2e8dc; }
+  .veil[data-to="night"] { background: #0d0907; }
 
-  .lotus { fill: none; stroke: var(--metal, var(--color-gold)); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-  /* a lotus that draws itself, petal by petal, when it arrives */
-  .js .lotus-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .js .lotus-draw.in path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--ease-lux); transition-delay: calc(var(--i, 0) * .12s); }
+  .lotus { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
 
-  /* ---------- a photograph's frame: a soft gradient until the picture has loaded, or if there is none ---------- */
-  .ph { position: relative; width: 100%; height: 100%; overflow: hidden; background:
-    radial-gradient(60% 45% at 52% 34%, var(--t1, rgba(224,182,74,.55)), transparent 70%),
-    radial-gradient(90% 70% at 40% 85%, var(--t2, rgba(120,60,30,.7)), transparent 70%),
-    linear-gradient(160deg, #2a2118, #0b0907 75%); }
-  .ph[data-label]::after { content: "Photo: " attr(data-label); position: absolute; left: 18px; bottom: 14px; right: 18px; font-size: 12px; letter-spacing: .06em; color: rgba(236,229,212,.7); }
-  .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .9s ease; }
-  [data-tone=rose] { --t1: rgba(214,120,110,.6); --t2: rgba(120,24,40,.75); }
-  [data-tone=amber] { --t1: rgba(240,190,90,.6); --t2: rgba(150,80,20,.7); }
-  [data-tone=smoke] { --t1: rgba(190,180,165,.42); --t2: rgba(50,48,56,.9); }
-  [data-tone=plum] { --t1: rgba(190,120,170,.5); --t2: rgba(70,22,70,.8); }
-  [data-tone=gold] { --t1: rgba(246,226,160,.6); --t2: rgba(140,100,20,.7); }
-  [data-tone=bronze] { --t1: rgba(205,140,90,.55); --t2: rgba(90,45,20,.8); }
-  [data-tone=hero] { --t1: rgba(236,176,120,.5); --t2: rgba(140,26,40,.78); }
-
-  /* ---------- the arch: a tall window with a round head, and the card's double line around it ---------- */
-  .arch { border-radius: 999px 999px 0 0; overflow: hidden; }
-  .arch-frame { position: relative; }
-  .arch-frame::before, .arch-frame::after { content: ""; position: absolute; border: 1px solid var(--hair); border-bottom: 0; border-radius: 999px 999px 0 0; pointer-events: none; }
-  .arch-frame::before { inset: -10px -10px 0; border-color: var(--metal); opacity: .7; }
-  .arch-frame::after { inset: -18px -18px 0; }
+  /* ---------- photographs: a soft gradient shows until the file arrives ---------- */
+  .ph { position: relative; background: var(--tone, linear-gradient(160deg, #c9a88a, #7a5640)); }
+  .ph picture { display: contents; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .9s ease; }
+  .ph[data-tone="rose"] { --tone: linear-gradient(160deg, #c9958a, #6e3434); }
+  .ph[data-tone="amber"] { --tone: linear-gradient(160deg, #d9b277, #7b4a22); }
+  .ph[data-tone="smoke"] { --tone: linear-gradient(160deg, #cdbfb0, #5d5047); }
+  .ph[data-tone="plum"] { --tone: linear-gradient(160deg, #a77a86, #4a2433); }
+  .ph[data-tone="gold"] { --tone: linear-gradient(160deg, #e0c486, #8a6326); }
+  .ph[data-tone="bronze"] { --tone: linear-gradient(160deg, #c99a6c, #6b4022); }
 
   /* ---------- arriving ----------
-     Words rise out of their own line; a picture is unveiled from its foot while it settles back to size.
-     Both wait under "js" only, so without script everything is simply there. */
-  .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .16em .22em; margin: -.08em -.16em -.22em; }
+     Words rise out of their own line; blocks fade up; cards settle into place. Only with script: without it
+     everything is simply there. */
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .1em .12em .2em; margin: -.1em -.12em -.2em; }
   .wi { display: inline-block; }
-  .js .rise .wi { transform: translateY(118%); }
-  .js .rise.in .wi { transform: none; transition: transform 1.25s var(--ease-lux); transition-delay: calc(var(--l, 0) * 85ms + var(--k, 0) * 16ms + var(--wait, 0ms)); }
-  .js .unveil { clip-path: inset(100% 0 0 0); }
-  .js .unveil img { transform: scale(1.22); }
-  .js .unveil.in { clip-path: inset(0); transition: clip-path 1.5s var(--ease-lux) var(--wait, 0ms); }
-  .js .unveil.in img { transform: none; transition: transform 2.2s var(--ease-lux) var(--wait, 0ms), opacity .9s ease; }
-  .js .fade { opacity: 0; transform: translateY(18px); }
-  .js .fade.in { opacity: 1; transform: none; transition: opacity 1.2s ease var(--wait, 0ms), transform 1.4s var(--ease-lux) var(--wait, 0ms); }
+  .js .rise .wi { transform: translateY(115%); }
+  .js .rise.in .wi { transform: none; transition: transform 1.25s var(--ease-lux); transition-delay: calc(var(--l, 0) * 90ms + var(--k, 0) * 14ms + var(--wait, 0ms)); }
+  .js .fade { opacity: 0; transform: translateY(22px); }
+  .js .fade.settle { transform: translateY(54px) scale(.97); }
+  .js .fade.in { opacity: 1; transform: none; transition: opacity 1.1s ease var(--wait, 0ms), transform 1.4s var(--ease-lux) var(--wait, 0ms); }
+  .js .label .label-rule { transform: scaleX(0); transform-origin: left; }
+  .js .label.in .label-rule { transform: none; transition: transform 1.2s var(--ease-lux) .2s; }
 
-  /* the card's ruled diamond: a line that draws out from its centre */
-  .rule { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--metal); }
-  .rule::before, .rule::after { content: ""; height: 1px; width: var(--rule, 72px); background: currentColor; }
-  .rule i { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); flex: none; }
-  .js .rule::before, .js .rule::after { transform: scaleX(0); }
-  .js .rule::before { transform-origin: right; } .js .rule::after { transform-origin: left; }
-  .js .rule i { transform: rotate(45deg) scale(0); }
-  .js .rule.in::before, .js .rule.in::after { transform: none; transition: transform 1.4s var(--ease-lux) .15s; }
-  .js .rule.in i { transform: rotate(45deg); transition: transform .8s var(--ease-lux); }
+  .link-line { background: linear-gradient(currentColor, currentColor) right bottom / 0 1px no-repeat; padding-bottom: 1px; transition: background-size .6s var(--ease-lux); }
+  .link-line:hover, .group:hover .link-line, .link-line:focus-visible { background-size: 100% 1px; background-position: left bottom; }
 
-  /* ---------- button: a diamond grows from the centre to fill it ---------- */
-  .btn { --line: var(--metal); --bloom: var(--metal); --lit: var(--color-ink); position: relative; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-sans); font-weight: 400; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; padding: 18px 30px 17px; border: 1px solid var(--line); background: none; color: var(--title); cursor: pointer; overflow: hidden; transition: color .5s var(--ease-lux); will-change: transform; }
-  button.btn { line-height: normal; }
-  .btn > span { position: relative; z-index: 1; }
-  .btn::before { content: ""; position: absolute; left: 50%; top: 50%; width: 120%; aspect-ratio: 1; background: var(--bloom); transform: translate(-50%,-50%) rotate(45deg) scale(0); transition: transform .6s var(--ease-lux); }
-  .btn:focus-visible { color: var(--lit); outline-color: var(--line); }
-  .btn:focus-visible::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); }
-  @media (hover: hover) {
-    .btn:hover { color: var(--lit); }
-    .btn:hover::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); }
+  /* ---------- the rounded button ---------- */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6em;
+    height: 48px; padding: 0 24px; border-radius: 999px; font-size: 15.5px; line-height: 1; white-space: nowrap;
+    cursor: pointer; transition: background-color .45s ease, color .45s ease, border-color .45s ease, transform .3s var(--ease-lux);
   }
-  /* under a finger the diamond blooms while the button is pressed, quickly, and drains when it is let go */
-  @media (hover: none), (pointer: coarse) {
-    .btn:active { color: var(--lit); transition-duration: .2s; }
-    .btn:active::before { transform: translate(-50%,-50%) rotate(45deg) scale(1.05); transition-duration: .25s; }
+  .pill-text { display: inline-flex; align-items: center; gap: .6em; }
+  .pill:active { transform: scale(.97); }
+  .pill .arrow { transition: transform .5s var(--ease-lux); }
+  .pill:hover .arrow { transform: translateX(3px); }
+  .pill-fill { background: var(--accent); color: var(--on-accent); }
+  .pill-fill:hover { background: color-mix(in srgb, var(--accent) 84%, var(--ink)); }
+  .pill-line { border: 1px solid currentColor; }
+  .pill-line:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .pill-glass { background: rgb(28 17 11 / .34); color: #f7efe4; border: 1px solid rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+  .pill-glass:hover { background: rgb(28 17 11 / .55); }
+  .pill-bar { height: 42px; padding: 0 20px; font-size: 15px; border: 1px solid currentColor; }
+  .pill-bar:hover { background: #f7efe4; border-color: #f7efe4; color: #26170e; }
+  .nav[data-over="paper"] .pill-bar { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .nav[data-over="paper"] .pill-bar:hover { background: color-mix(in srgb, var(--accent) 84%, var(--ink)); }
+
+  /* frosted panels over the photographs */
+  .glass { background: rgb(30 18 11 / .3); color: #f7efe4; border: 1px solid rgb(255 255 255 / .17); border-radius: 26px; -webkit-backdrop-filter: blur(20px) saturate(1.25); backdrop-filter: blur(20px) saturate(1.25); }
+
+  /* ---------- the opening curtain ---------- */
+  .intro { background: var(--room); color: var(--room-ink); }
+  .intro .lotus { color: var(--room-accent); stroke-width: 1.1; }
+  .intro .lotus path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease-lux) forwards; animation-delay: calc(.15s + var(--i) * .1s); }
+  .intro-name { opacity: 0; transform: translateY(16px); animation: up 1.2s var(--ease-lux) .55s forwards; }
+  .intro-line { position: relative; overflow: hidden; background: rgb(242 232 220 / .16); }
+  .intro-line::after { content: ""; position: absolute; inset: 0; background: var(--room-accent); transform: scaleX(0); transform-origin: left; animation: fill 1.6s cubic-bezier(.65, 0, .35, 1) .4s forwards; }
+  .intro.lift { clip-path: inset(0 0 100% 0); transition: clip-path 1.1s var(--ease-sheet); }
+  .intro.lift > div { opacity: 0; transform: translateY(-40px); transition: opacity .6s ease, transform 1s var(--ease-sheet); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  /* ---------- the bar ---------- */
+  .nav { color: #f7efe4; transition: color .5s ease, opacity .9s ease; }
+  .nav::before {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
+    background: color-mix(in srgb, var(--paper) 84%, transparent); border-bottom: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
   }
-  /* on the pale ground the button fills with black and its words turn gold */
-  .on-powder .btn, .in-powder .btn, .nav[data-tone=powder]:not(.menu-open *) .btn { --bloom: var(--color-ink); --lit: var(--color-champagne); }
-  .in-ink .btn { --bloom: var(--metal); --lit: var(--color-ink); }
-  /* the filled button: gold from the start, and it blooms pale */
-  .btn-fill { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); --bloom: var(--color-cream); --lit: var(--color-ink); }
-
-  /* a quiet link: its line shortens to a diamond's width, then draws back out, under the pointer */
-  .more { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--metal); }
-  .more::after { content: ""; width: 44px; height: 1px; background: currentColor; transform-origin: left; transition: transform .6s var(--ease-lux); }
-  @media (hover: hover) { a:hover .more::after, a.more:hover::after { transform: scaleX(1.6); } }
-
-  /* ---------- the wordmark, as on the card: lotus, AISHA, a ruled diamond, MAKEOVER ---------- */
-  .mark { display: grid; justify-items: center; text-align: center; gap: calc(var(--r0) * .05); }
-  .mark .lotus { width: calc(var(--r0) * .34); stroke-width: 1.1; stroke: var(--color-gold); }
-  .mark-word { display: block; font-family: var(--font-display); font-variation-settings: "opsz" 30; font-size: calc(var(--r0) * .3); font-weight: 500; line-height: 1; letter-spacing: .22em; padding: .04em 0 .04em .22em; }
-  .mark-rule { display: block; width: calc(var(--r0) * .56); height: 1px; position: relative; background: var(--color-gold); }
-  .mark-rule i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: var(--color-gold); transform: rotate(45deg); }
-  .mark-sub { display: block; font-family: var(--font-sans); font-weight: 400; font-size: max(calc(var(--r0) * .07), 10px); letter-spacing: .62em; padding-left: .62em; text-transform: uppercase; color: var(--color-bone); }
-
-  /* ---------- the loading screen: the hotel's doors, inlaid with the card's diamonds ----------
-     The diamond in the middle is the progress bar. When it closes, the seal lifts and the doors part. */
-  #loader { position: fixed; inset: 0; z-index: 100; }
-  .door { position: absolute; top: 0; bottom: 0; width: 50.05%; overflow: hidden; background: linear-gradient(90deg, #0a0806, #15100b 50%, #0a0806); will-change: transform; transition: transform 1.7s var(--ease-door) .25s; }
-  .door-l { left: 0; }
-  .door-r { right: 0; }
-  /* each door's panel: the card's double border */
-  .door::before, .door::after { content: ""; position: absolute; z-index: 1; pointer-events: none; }
-  .door::before { inset: clamp(12px, 1.6vw, 24px); border: 1px solid rgb(224 182 74 / .55); }
-  .door::after { inset: calc(clamp(12px, 1.6vw, 24px) + 7px); border: 1px solid rgb(224 182 74 / .22); }
-  .door-l::before { right: 9px; } .door-l::after { right: 16px; }
-  .door-r::before { left: 9px; } .door-r::after { left: 16px; }
-  /* the seam where the two doors meet: a thread of light */
-  .door-l { box-shadow: inset -1px 0 0 rgb(246 226 160 / .4); }
-  .door-r { box-shadow: inset 1px 0 0 rgb(246 226 160 / .4); }
-  /* the inlay: one drawing of nested diamonds, centred on the seam, half on each door */
-  .inlay { position: absolute; top: 50%; width: calc(var(--r0) * 10); height: calc(var(--r0) * 10); transform: translate(-50%, -50%); }
-  .door-l .inlay { left: 100%; } .door-r .inlay { left: 0; }
-  .inlay path { fill: none; stroke: var(--color-gold); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ld-draw 1.8s var(--ease-lux) forwards; animation-delay: calc(.15s + var(--i, 0) * .045s); }
-  .seal { position: absolute; left: 50%; top: 50%; width: calc(var(--r0) * 2); height: calc(var(--r0) * 2); margin: calc(var(--r0) * -1); display: grid; place-items: center; transition: opacity .7s ease, transform 1.1s var(--ease-lux); }
-  .seal > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .seal-fill { fill: var(--color-night); stroke: none; }
-  .seal-track { fill: none; stroke: rgb(224 182 74 / .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .seal-trace { fill: none; stroke: var(--color-gold); stroke-width: 2; stroke-linecap: square; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--load, 0)); }
-  #loader.is-done .seal-trace { stroke-dasharray: none; }
-  /* a glint rides the tip of the line */
-  .ld-spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: #fff6d8; box-shadow: 0 0 10px 2px rgba(246,226,160,.9), 0 0 28px 7px rgba(224,182,74,.45); will-change: transform; transition: opacity .45s; }
-  #loader:not(.is-run) .ld-spark { visibility: hidden; }   /* until the script has placed it */
-  #loader.is-done .ld-spark { opacity: 0; }
-  /* the mark waits for its typefaces, so it never appears in a fallback font */
-  .seal .mark { position: relative; }
-  .seal .lotus { opacity: 0; }
-  .seal .lotus path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .seal .mark-word { clip-path: inset(0 0 100% 0); transform: translateY(.35em); background-position: 100% 0; }
-  .seal .mark-rule { transform: scaleX(0); }
-  .seal .mark-sub { opacity: 0; }
-  .fonts-ready .seal .lotus { animation: ld-fade .2s .3s forwards; }
-  .fonts-ready .seal .lotus path { animation: ld-draw 1.4s .3s var(--ease-lux) forwards; }
-  .fonts-ready .seal .mark-word { animation: ld-rise 1.2s .7s var(--ease-lux) forwards, foil-sweep 2s .8s ease-in-out forwards; }
-  .fonts-ready .seal .mark-rule { animation: ld-x 1s 1.2s var(--ease-lux) forwards; }
-  .fonts-ready .seal .mark-sub { animation: ld-fade 1s 1.5s forwards; }
-  /* the doors part */
-  #loader.is-leaving { pointer-events: none; }
-  #loader.is-leaving .seal { opacity: 0; transform: scale(1.14); }
-  #loader.is-leaving .door-l { transform: translateX(-100.5%); }
-  #loader.is-leaving .door-r { transform: translateX(100.5%); }
-  @media (prefers-reduced-motion: reduce) {
-    .ld-spark { display: none; }
-    #loader.is-leaving { opacity: 0; transition: opacity .4s; }
-    #loader.is-leaving .door { transform: none; }
-  }
-
-  /* ---------- the bar at the top ---------- */
-  .nav { --fg: var(--color-bone); --metal: var(--color-gold); --title: var(--color-champagne); color: var(--fg); transition: transform .7s var(--ease-lux), background-color .5s, color .5s, padding .5s, border-color .5s, opacity 1.2s ease 1.3s; border-bottom: 1px solid transparent; }
-  .nav[data-tone=powder] { --fg: var(--color-kohl); --metal: var(--color-brass); --title: var(--color-kohl); }
-  .nav[data-solid] { background: rgb(7 6 5 / .93); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: rgb(224 182 74 / .16); }
-  .nav[data-solid][data-tone=powder] { background: rgb(239 227 214 / .94); border-color: rgb(122 92 28 / .2); }
-  .nav[data-hidden] { transform: translateY(-101%); }
-  .menu-open .nav { --fg: var(--color-bone); --metal: var(--color-gold); --title: var(--color-champagne); background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; transform: none; }
+  .nav > * { position: relative; }
+  .nav[data-over="paper"] { color: var(--ink); }
+  .nav[data-over="paper"]::before { opacity: 1; }
   .is-loading .nav { opacity: 0; }
-  /* the two strokes of the menu button cross when the menu is open */
-  .burger i { position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform .5s var(--ease-lux), top .5s var(--ease-lux), width .5s var(--ease-lux); }
-  .burger i:first-child { top: 4px; }
-  .burger i:last-child { top: 11px; width: 62%; }
-  [aria-expanded=true] .burger i:first-child { top: 7px; transform: rotate(45deg); }
-  [aria-expanded=true] .burger i:last-child { top: 7px; width: 100%; transform: rotate(-45deg); }
+  .is-ready .nav { transition-delay: 0s, .7s; }
+
+  .mode-dot { position: relative; display: block; width: 34px; height: 18px; border: 1px solid currentColor; border-radius: 99px; }
+  .mode-dot i { position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: transform .7s var(--ease-lux); }
+  .mode-dot.is-night i { transform: translateX(16px); }
+
+  .burger { position: relative; display: block; width: 24px; height: 9px; }
+  .burger i { position: absolute; left: 0; right: 0; height: 1.4px; background: currentColor; transition: transform .6s var(--ease-lux), top .6s var(--ease-lux); }
+  .burger i:first-child { top: 0; }
+  .burger i:last-child { top: calc(100% - 1.4px); }
+  .burger.is-open i { top: calc(50% - .7px); }
+  .burger.is-open i:first-child { transform: rotate(45deg); }
+  .burger.is-open i:last-child { transform: rotate(-45deg); }
 
   /* ---------- the menu: a dark sheet let down from the top ---------- */
-  .menu { clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .9s var(--ease-door), visibility 0s .9s; }
-  .menu.is-open { clip-path: inset(0); visibility: visible; transition: clip-path 1s var(--ease-door); }
-  .menu-link .wi { transform: translateY(118%); transition: transform .5s ease; }
-  .menu.is-open .menu-link .wi { transform: none; transition: transform 1.1s var(--ease-lux); transition-delay: calc(.32s + var(--i) * 70ms); }
-  .menu-fade { opacity: 0; transition: opacity .4s; }
-  .menu.is-open .menu-fade { opacity: 1; transition: opacity 1.2s ease .8s; }
-  .menu-photo img { opacity: 0; transform: scale(1.08); transition: opacity .7s ease, transform 1.6s var(--ease-lux); }
+  .menu { background: var(--room); color: var(--room-ink); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .9s var(--ease-sheet), visibility 0s .9s; }
+  .menu.is-open { clip-path: inset(0); visibility: visible; transition: clip-path .9s var(--ease-sheet), visibility 0s; }
+  .menu-link .wi { opacity: .5; transform: translateY(112%); transition: transform .4s ease, opacity .5s ease; }
+  .menu.is-open .menu-link .wi { transform: none; transition: transform 1.1s var(--ease-lux) calc(.3s + var(--i) * 60ms), opacity .5s ease; }
+  .menu-link.is-shown .wi, .menu-link:hover .wi { opacity: 1; }
+  .menu-photo-wrap, .menu-foot { opacity: 0; transform: translateY(26px); transition: opacity .4s ease, transform .4s ease; }
+  .menu.is-open :is(.menu-photo-wrap, .menu-foot) { opacity: 1; transform: none; transition: opacity 1s ease .5s, transform 1.2s var(--ease-lux) .5s; }
+  .menu-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity .7s ease, transform 1.3s var(--ease-lux); }
   .menu-photo img.is-on { opacity: 1; transform: none; }
 
-  /* ---------- the opening: a full-screen photograph that draws back into an arched window ---------- */
-  .hero-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-  .hero-photo { position: absolute; inset: 0; will-change: clip-path; }
-  /* as the doors part the photograph settles back to its size */
-  .hero-settle { position: absolute; inset: 0; transform: scale(1.16); transition: transform 3s var(--ease-lux) .2s; }
-  .is-ready .hero-settle, :root:not(.js) .hero-settle { transform: none; }
-  .hero-settle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
-  /* shade, so the words and the bar read against the photograph */
-  .hero-shade { position: absolute; inset: 0; background:
-    linear-gradient(to top, rgb(7 6 5 / .86), rgb(7 6 5 / .5) 30%, rgb(7 6 5 / .06) 58%, transparent 70%),
-    linear-gradient(to right, rgb(7 6 5 / .5), transparent 55%),
-    linear-gradient(to bottom, rgb(7 6 5 / .55), transparent 20%); }
-  /* the name over the window: it fills the band the photograph leaves above itself (--at is that band's height) */
-  .hero-sign { position: absolute; inset: 0 0 auto; height: var(--at, 24vh); display: grid; place-content: center; justify-items: center; gap: calc(var(--at, 24vh) * .045); padding-top: calc(var(--at, 24vh) * .08); text-align: center; color: var(--color-kohl); opacity: 0; will-change: transform, opacity; }
-  .hero-sign b { font-family: var(--font-display); font-variation-settings: "opsz" 30; font-size: min(calc(var(--at, 24vh) * .32), 11vw); font-weight: 500; letter-spacing: .3em; padding-left: .3em; line-height: 1; }
-  .hero-sign span { font-size: max(calc(var(--at, 24vh) * .058), 10px); font-weight: 400; letter-spacing: .62em; padding-left: .62em; text-transform: uppercase; color: var(--color-brass); }
-  /* the arch's double line, drawn up from the floor once the photograph has become a window */
-  .hero-key { position: absolute; left: calc(var(--ax) - 12px); top: calc(var(--at) - 12px); width: calc(var(--aw) + 24px); bottom: 0; border: 1px solid var(--color-brass); border-bottom: 0; border-radius: 999px 999px 0 0; opacity: .75; clip-path: inset(calc((1 - var(--key, 0)) * 100%) 0 0 0); pointer-events: none; }
-  .hero-key::after { content: ""; position: absolute; inset: -9px -9px 0; border: 1px solid rgb(122 92 28 / .4); border-bottom: 0; border-radius: inherit; }
-  /* the tagline rises as the doors part, a word at a time */
-  .js .is-ready .hero-words .rise .wi { transform: none; transition: transform 1.6s var(--ease-lux); transition-delay: calc(.8s + var(--l, 0) * 120ms + var(--k, 0) * 34ms); }
-  .js .hero-late { opacity: 0; transform: translateY(16px); }
-  .js .is-ready .hero-late { opacity: 1; transform: none; transition: opacity 1.4s ease var(--wait, 1.5s), transform 1.6s var(--ease-lux) var(--wait, 1.5s); }
-
-  /* the date request bar, as a hotel's reservation bar */
-  .resbar { display: grid; grid-template-columns: 1.15fr 1fr auto; align-items: stretch; background: rgb(7 6 5 / .52); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(224 182 74 / .5); }
-  .resbar label { display: grid; gap: 1px; padding: 13px 22px 12px; border-right: 1px solid rgb(224 182 74 / .28); cursor: pointer; }
-  .resbar label > span { font-size: 11px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--color-gold); }
-  .resbar select, .resbar input { width: 100%; background: none; color: var(--color-bone); font: inherit; font-size: 18px; line-height: 1.4; padding: 1px 0; cursor: pointer; color-scheme: dark; }
-  .resbar select:focus-visible, .resbar input:focus-visible { outline: none; }
-  .resbar label:focus-within { background: rgb(224 182 74 / .12); box-shadow: inset 0 0 0 1px var(--color-gold); }
-  .resbar option { background: var(--color-night); color: var(--color-bone); }
-  .resbar .btn { border: 0; padding-inline: 34px; }
-
-  /* ---------- services: the list, and the arched window that shows the one you are on ---------- */
-  .sv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.16); }
-  [data-dir=up] > .sv-img { clip-path: inset(0 0 100% 0); }
-  .sv-img.was-on { clip-path: inset(0); transform: none; z-index: 1; }
-  .sv-img.is-on { clip-path: inset(0); transform: none; z-index: 2; transition: clip-path 1.1s var(--ease-lux), transform 1.6s var(--ease-lux); }
-  @media (width >= 901px) {
-    .moves .sv-row > a { opacity: .34; transition: opacity .6s ease; }
-    .moves .sv-row.is-on > a, .moves .sv-row > a:focus-visible { opacity: 1; }
-    /* the lit row's name steps in from the margin, behind a diamond */
-    .sv-name { position: relative; --step: clamp(18px, 2.2vw, 36px); transition: transform .9s var(--ease-lux); }
-    .sv-name::before { content: ""; position: absolute; left: calc(var(--step) * -1); top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--metal); transform: rotate(45deg) scale(0); transition: transform .6s var(--ease-lux); }
-    .moves .sv-row.is-on .sv-name { transform: translateX(var(--step)); }
-    .moves .sv-row.is-on .sv-name::before { transform: rotate(45deg); }
+  /* ---------- the phone's bar at the foot of the screen ---------- */
+  .dock {
+    background: color-mix(in srgb, var(--paper) 86%, transparent); color: var(--ink); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 14px 40px -12px rgb(20 10 5 / .35);
+    transform: translateY(calc(100% + 30px)); transition: transform .7s var(--ease-lux);
   }
+  .dock[data-on] { transform: none; }
+  .dock .pill { font-size: 15px; }
 
-  /* ---------- bridal: through a doorway into a dark room, and the five looks of a wedding ----------
-     Without script, and with reduced motion, this is a heading and five looks in a grid. With it the section
-     is pinned (is-pinned): scrolling first opens the doorway, then changes the look in the arched window. */
-  .br-out, .br-index, .br-progress, .br-rings { display: none; }
-  .br-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: clamp(36px, 5vw, 72px) clamp(22px, 3vw, 44px); }
-  @media (width >= 901px) { .br-looks { grid-template-columns: repeat(5, 1fr); gap: clamp(18px, 2.4vw, 40px); } }
-  .br-fig { aspect-ratio: 3 / 4.1; }
-  .br-name { font-size: clamp(32px, 3vw, 46px); }
-  .br-door { padding: clamp(90px, 14vh, 170px) var(--gutter) 0; }
-  .br-stage { margin-top: clamp(40px, 7vh, 80px); }
-  .br-text { margin-top: 24px; }
+  /* ---------- the opening ---------- */
+  .hero-shade { background: linear-gradient(180deg, rgb(22 12 7 / .5) 0%, rgb(22 12 7 / 0) 20%, rgb(22 12 7 / 0) 42%, rgb(22 12 7 / .66) 100%); }
+  .hero-title .line { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .1em .16em; margin: -.06em -.1em -.16em; }
+  .hero-title .sink { display: inline-block; transform: translateY(calc(var(--sink, 0) * 106%)); }
+  .js .hero-title .wi { transform: translateY(106%); }
+  .js .is-ready .hero-title .wi { transform: none; transition: transform 1.6s var(--ease-lux) calc(.3s + var(--l) * .13s); }
+  .js :is(.hero-eyebrow, .hero-foot) { opacity: 0; transform: translateY(16px); }
+  .js .is-ready :is(.hero-eyebrow, .hero-foot) { opacity: 1; transform: none; transition: opacity 1.2s ease var(--wait), transform 1.4s var(--ease-lux) var(--wait); }
+  .hero-eyebrow { --wait: .15s; }
+  .hero-foot { --wait: .75s; }
+  .cue-line { position: relative; overflow: hidden; }
+  .cue-line::after { content: ""; position: absolute; inset: 0; background: currentColor; animation: cue 2.4s var(--ease-lux) infinite; }
+  @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-  .is-pinned .br-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--color-powder);
-    --ah: min(70vh, 780px); --aw: calc(var(--ah) * .72); --al: max(calc(54vw - var(--aw) * .5), calc(var(--gutter) + 330px)); --at: calc(54vh - var(--ah) * .5); }
-  .is-pinned .br-out { display: block; position: absolute; inset: 0; }
-  .is-pinned .br-door { position: absolute; inset: 0; padding: 0; background: var(--color-ink); will-change: clip-path; }
-  /* once you are through the doorway the room is the page's own ground, so it can change again on the way out */
-  .is-pinned .br-pin[data-open], .is-pinned .br-pin[data-open] .br-door { background: none; }
-  .is-pinned .br-pin[data-open] .br-out { display: none; }
-  /* the heading is drawn twice in the same place, dark on the pale wall and gold inside the doorway,
-     so it changes colour exactly where the doorway's edge crosses it */
-  .is-pinned .br-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--gutter) calc(var(--bar) + 2vh); will-change: transform, opacity; }
-  .is-pinned .br-stage { position: absolute; inset: 0; margin: 0; }
-  .is-pinned .br-looks { position: absolute; inset: 0; display: block; }
-  .is-pinned .br-fig { position: absolute; left: var(--al); top: var(--at); width: var(--aw); height: var(--ah); aspect-ratio: auto; will-change: clip-path; }
-  .is-pinned .br-fig img { will-change: transform; }
-  /* the words stand to the left of the window; a long name may reach a little way over its edge */
-  .is-pinned .br-text { position: absolute; left: var(--gutter); top: 50%; width: calc(var(--al) - var(--gutter) + 7vw); margin: 0; transform: translateY(-46%); z-index: 3; }
-  .is-pinned .br-copy { max-width: min(30ch, calc(var(--al) - var(--gutter) - 30px)); }
-  .is-pinned .br-num, .is-pinned .br-name { overflow: hidden; }
-  .is-pinned .br-name { font-size: clamp(56px, 7.4vw, 132px); padding-inline: .1em; margin-inline: -.1em; }
-  .is-pinned .br-num > span, .is-pinned .br-name > span { display: block; transform: translateY(var(--roll, 0%)); will-change: transform; }
-  .is-pinned .br-copy { opacity: var(--lit, 1); transform: translateY(var(--slip, 0px)); will-change: opacity, transform; }
-  .is-pinned .br-rings { display: block; position: absolute; left: var(--al); top: var(--at); width: var(--aw); bottom: 0; pointer-events: none; }
-  .br-rings i { position: absolute; inset: calc(var(--k) * -1 * clamp(14px, 2vw, 30px)); bottom: 0; border: 1px solid rgb(224 182 74 / calc(.62 - var(--k) * .13)); border-bottom: 0; border-radius: 999px 999px 0 0; will-change: transform; }
-  .is-pinned .br-index { display: grid; position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 3; }
-  .is-pinned .br-progress { display: block; position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(clamp(24px, 4.6vh, 48px) + var(--bar)); height: 1px; background: rgb(224 182 74 / .2); }
-  .br-index button { transition: color .5s, transform .7s var(--ease-lux); }
-  .br-index li[data-on] button { color: var(--color-champagne); transform: translateX(-14px); }
-  .br-index li::before { content: ""; position: absolute; right: -4px; top: 50%; width: 6px; height: 6px; margin-top: -3px; background: var(--color-gold); transform: rotate(45deg) scale(0); transition: transform .6s var(--ease-lux); }
-  .br-index li[data-on]::before { transform: rotate(45deg); }
-  /* an upright phone: the window above, the words under it */
+  /* ---------- services ---------- */
+  .card { transition: transform .7s var(--ease-lux), box-shadow .7s var(--ease-lux), border-color .5s; }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 30px 60px -30px rgb(60 30 10 / .4); }
+  .card-photo img { transition: transform 1.4s var(--ease-lux), opacity .9s ease; }
+  .card:hover .card-photo img { transform: scale(1.05); }
+  .figures dd { font-feature-settings: "lnum", "tnum"; }
+
+  /* ---------- bridal: the five looks, pinned ---------- */
+  .tour-stage { position: relative; }
+  .slide { position: relative; height: 100svh; overflow: hidden; color: #f7efe4; }
+  .slide-shot { position: absolute; inset: 0; transform-origin: 60% 40%; }
+  .slide-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(22 12 7 / .42) 0%, rgb(22 12 7 / 0) 26%, rgb(22 12 7 / 0) 50%, rgb(22 12 7 / .55) 100%); }
+  .slide-card { position: absolute; left: var(--gutter); bottom: clamp(26px, 5vh, 56px); width: min(560px, 44vw); padding: clamp(20px, 2.6vh, 28px) clamp(22px, 2.2vw, 32px) clamp(22px, 2.8vh, 30px); }
+  .tour-chip { display: none; position: absolute; top: 92px; left: var(--gutter); width: min(560px, 44vw); padding: 14px 20px 16px; }
+  .tab-bar { display: block; height: 2px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / .26); }
+  .tab-bar i { display: block; height: 100%; background: #f7efe4; transform: scaleX(0); transform-origin: left; }
+  .tab-name { display: block; margin-top: 8px; font-size: 13px; line-height: 1.2; opacity: .55; transition: opacity .5s ease; }
+  .tab.is-on .tab-name { opacity: 1; }
+  .tour-all { position: absolute; right: var(--gutter); bottom: clamp(26px, 5vh, 56px); }
+  .moves .tour { height: calc(100svh + var(--looks) * var(--step) * 1svh); }
+  .moves .tour-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .moves .slide { position: absolute; inset: 0; height: auto; }
+  .moves .slide:not(:first-child) { opacity: 0; visibility: hidden; }
+  .moves .tour-chip { display: block; }
   @media (width < 901px) {
-    /* the window takes the height the words, the progress line and the "Request a date" bar leave it (228px is the words and the line) */
-    .is-pinned .br-pin { --ah: min(54svh, 128vw, calc(100svh - var(--at) - var(--dock) - 228px)); --aw: calc(var(--ah) * .74); --al: calc(50vw - var(--aw) * .5); --at: clamp(78px, 11svh, 104px); }
-    .is-pinned .br-copy { max-width: 30ch; }
-    .is-pinned .br-text { left: 0; right: 0; width: auto; top: calc(var(--at) + var(--ah) + clamp(14px, 2.6svh, 30px)); transform: none; text-align: center; padding-inline: 22px; }
-    .is-pinned .br-name { font-size: clamp(38px, 11.5vw, 60px); }
-    .is-pinned .br-index { display: none; }
-    .is-pinned .br-progress { left: 22px; right: 22px; bottom: calc(20px + var(--bar) + var(--dock)); }
-    /* the lines around the window fade out below it, so they do not run through the words */
-    .is-pinned .br-rings i { --fade: linear-gradient(#000 calc(var(--ah) + var(--k) * 14px - 20px), transparent calc(var(--ah) + var(--k) * 14px + 34px)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
-  }
-  /* a phone held sideways: the window at the left, the words beside it */
-  @media (orientation: landscape) and (height < 600px) {
-    .is-pinned .br-pin { --ah: 72svh; --aw: calc(var(--ah) * .8); --al: max(9vw, 44px); --at: calc(100svh - var(--ah) - 34px); }
-    .is-pinned .br-text { left: calc(var(--al) + var(--aw) + 7vw); right: 5vw; width: auto; top: 56%; transform: translateY(-50%); text-align: left; padding: 0; }
-    .is-pinned .br-name { font-size: clamp(34px, 13svh, 56px); }
-    .is-pinned .br-copy { max-width: 34ch; }
-    .is-pinned .br-index { display: none; }
-    .is-pinned .br-progress { bottom: calc(14px + var(--bar)); }
-    .is-pinned .br-rings i { -webkit-mask-image: none; mask-image: none; }
+    .slide-card { left: 12px; right: 12px; width: auto; bottom: calc(var(--dock) + 4px); }
+    .tour-chip { top: 74px; left: 12px; width: calc(100% - 24px - 168px); padding: 12px 14px 13px; }
+    .tab-name { display: none; }
+    .tour-all { top: 74px; right: 12px; bottom: auto; height: 44px; padding: 0 16px; font-size: 14px; }
   }
 
-  /* ---------- film: a lens ring that turns as you scroll ---------- */
-  .lens { will-change: transform; }
-  .lens circle, .lens path, .lens line { fill: none; stroke: var(--color-gold); vector-effect: non-scaling-stroke; }
-  .credit { position: relative; }
-  .credit::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--hair); transform-origin: left; }
-  .js .credit::after { transform: scaleX(0); }
-  .js .credit.in::after { transform: none; transition: transform 1.6s var(--ease-lux); }
-  .js .credit > * { opacity: 0; transform: translateY(14px); }
-  .js .credit.in > * { opacity: 1; transform: none; transition: opacity 1s ease .15s, transform 1.2s var(--ease-lux) .15s; }
+  /* every photograph, in a sheet over the page */
+  .gallery { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+  .gallery::backdrop { background: rgb(12 7 4 / .6); }
+  .gallery[open] { animation: sheet-in .8s var(--ease-lux); }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(40px); } }
 
-  /* ---------- how it works: a line that draws from step to step ---------- */
-  .step-dot { transform: rotate(45deg) scale(calc(.4 + var(--on, 1) * .6)); background: color-mix(in srgb, var(--color-brass) calc(var(--on, 1) * 100%), var(--color-powder)); border: 1px solid var(--color-brass); }
+  /* ---------- film and media ---------- */
+  .credit-bar { position: relative; display: block; height: 1px; overflow: hidden; background: var(--line); }
+  .credit-bar i { position: absolute; inset: 0; background: currentColor; opacity: .6; transform-origin: left; }
+  .js .credit:not(.in) .credit-bar i { transform: scaleX(0); }
+  .js .credit.in .credit-bar i { transition: transform 1.8s var(--ease-lux) .1s; }
+  .js .credit > :not(.credit-bar) { opacity: 0; transform: translateY(14px); }
+  .js .credit.in > :not(.credit-bar) { opacity: 1; transform: none; transition: opacity 1s ease .08s, transform 1.2s var(--ease-lux) .08s; }
+  .strip { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 
-  /* the fine diagonal weave from the back of the visiting card */
-  .weave { background:
-    repeating-linear-gradient(45deg, rgb(224 182 74 / .05) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(-45deg, rgb(224 182 74 / .05) 0 1px, transparent 1px 22px), var(--color-night); }
-  .weave-garnet { background:
-    repeating-linear-gradient(45deg, rgb(246 226 160 / .045) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(-45deg, rgb(246 226 160 / .045) 0 1px, transparent 1px 28px); }
+  /* ---------- how it works: the accordion ---------- */
+  .step-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .8s var(--ease-lux); }
+  .step-body > div { min-height: 0; }
+  .step-body p { opacity: 0; transition: opacity .35s ease; }
+  .step.is-open .step-body, :root:not(.js) .step-body { grid-template-rows: 1fr; }
+  .step.is-open .step-body p, :root:not(.js) .step-body p { opacity: 1; transition: opacity .9s ease .15s; }
+  .step-sign { position: relative; display: block; flex: none; width: 22px; height: 22px; transition: color .5s ease; }
+  .step-sign i { position: absolute; left: 0; right: 0; top: calc(50% - .65px); height: 1.3px; background: currentColor; transition: transform .7s var(--ease-lux); }
+  .step-sign i:last-child { transform: rotate(90deg); }
+  .step.is-open .step-sign { color: var(--accent); }
+  .step.is-open .step-sign i:last-child, :root:not(.js) .step-sign i:last-child { transform: none; }
+  .step button:hover .step-sign { color: var(--accent); }
 
-  /* ---------- the booking form ---------- */
-  .form select { -webkit-appearance: none; appearance: none; padding-right: 22px; border-radius: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ece5d4' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6.5l4.5-5'/%3E%3C/svg%3E") no-repeat right 2px center / 12px 8px; }
-  .form input, .form textarea { border-radius: 0; }
-  .form ::-webkit-datetime-edit-fields-wrapper { padding: 1px 0; }
-  /* On a phone every field sits on the card's centre line (asked for by the owner). Labels, typed words, the button
-     and its message are centred with utilities in Booking.jsx; these rules are for the two fields each browser draws. */
+  /* ---------- kind words ---------- */
+  .quote-word { transition: opacity .3s linear; }
+
+  /* ---------- request a date ---------- */
+  .book-shade { background: linear-gradient(90deg, rgb(22 12 7 / .74) 0%, rgb(22 12 7 / .42) 46%, rgb(22 12 7 / .18) 100%); }
   @media (width < 901px) {
-    /* the choice: the words get the same room on both sides of the drawn arrow (Safari centres a choice only by text-align-last) */
-    .form select { padding-inline: 22px; text-align-last: center; }
-    /* the date, as Chrome on a computer draws it: day, month and year fields, then a calendar button
-       (1em wide, 2px of padding each side). The fields are centred on the whole line, not on what the button leaves. */
-    .form input[type="date"]::-webkit-datetime-edit { justify-content: center; padding-inline-start: calc(1em + 4px); }
-    /* the date, as Android and iPhone draw it: one value. Android keeps 24px on the right for its arrow, so the left gets the same. */
-    .form input[type="date"]::-webkit-date-and-time-value { flex: 1; margin: 1px 24px; text-align: center; }
+    .book-shade { background: linear-gradient(180deg, rgb(22 12 7 / .72) 0%, rgb(22 12 7 / .4) 45%, rgb(22 12 7 / .6) 100%); }
   }
-
-  /* ---------- the footer's arch: a wide vault round the name, in the card's double gold line ----------
-     The line is a box of its own so that it can be drawn (uncovered from the crown down) without covering the name. */
-  .foot-arch { position: relative; container-type: inline-size; }
-  .foot-arch-line { position: absolute; inset: 0; border: 1px solid rgb(224 182 74 / .8); border-radius: 50% 50% 0 0 / 46% 46% 0 0; pointer-events: none; }
-  .foot-arch-line::before { content: ""; position: absolute; inset: clamp(5px, .7cqw, 10px); border: 1px solid rgb(224 182 74 / .36); border-radius: inherit; }
-  .foot-arch-key { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; background: var(--color-champagne); transform: rotate(45deg); }
-  .js .foot-arch-line { clip-path: inset(-2px -2px 100% -2px); }
-  .js .foot-arch-key { transform: rotate(45deg) scale(0); }
-  .js .foot-arch.in .foot-arch-line { clip-path: inset(-2px); transition: clip-path 2.6s var(--ease-lux) .25s; }
-  .js .foot-arch.in .foot-arch-key { transform: rotate(45deg); transition: transform .7s var(--ease-lux); }
+  .book-card { box-shadow: 0 40px 80px -40px rgb(10 5 2 / .6); }
+  .field { transition: border-color .3s ease; }
+  .field:focus { outline: none; border-color: var(--ink); }
+  .field[aria-invalid="true"]:not(:focus) { border-color: #b3412f; }
+  .field-bare { appearance: none; background: transparent; border: 0; padding: 0; outline: none; }
+  select.field-bare { cursor: pointer; padding-right: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238a6a55' stroke-width='1.3'/%3E%3C/svg%3E") right center / 12px 8px no-repeat; }
+  select.field-bare option { background: var(--paper); color: var(--ink); }
+  .pair { transition: border-color .3s ease; }
+  .pair:focus-within { border-color: var(--ink); }
+  .pair:has([aria-invalid="true"]:not(:focus)) { border-color: #b3412f; }
+  .pair label:has([aria-invalid="true"]) > span { color: #b3412f; }
+  :root[data-theme="night"] :is(.field[aria-invalid="true"]:not(:focus), .pair:has([aria-invalid="true"]:not(:focus))) { border-color: #e9907a; }
+  :root[data-theme="night"] .pair label:has([aria-invalid="true"]) > span { color: #e9907a; }
 
   /* ---------- the footer's name: each letter rises ---------- */
-  .js .foot-word span { display: inline-block; transform: translateY(105%); }
-  .js .foot-word.in span { transform: none; transition: transform 1.5s var(--ease-lux); transition-delay: calc(var(--i) * 90ms); }
-
-  /* the button that stays at the foot of a phone's screen */
-  .dock { transform: translateY(110%); transition: transform .7s var(--ease-lux); }
-  .dock[data-on] { transform: none; }
+  .foot-word span { display: inline-block; }
+  .js .foot-word span { transform: translateY(102%); }
+  .js .foot-word.in span { transform: none; transition: transform 1.5s var(--ease-lux); transition-delay: calc(var(--i) * 45ms); }
 }
-
-@keyframes ld-draw { to { stroke-dashoffset: 0 } }
-@keyframes ld-rise { to { clip-path: inset(-8%); transform: none } }
-@keyframes foil-sweep { to { background-position: 50% 0 } }
-@keyframes ld-x { to { transform: none } }
-@keyframes ld-fade { to { opacity: 1 } }

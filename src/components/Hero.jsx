@@ -1,159 +1,92 @@
-/* The opening: you arrive.
+/* The opening: one photograph across the whole screen, the name set large over it.
 
-   The doors of the loading screen part on a photograph that fills the screen, with the card's tagline
-   over it and, as on a hotel's site, a bar to ask for a date straight away.
-
-   The section is taller than the screen and its content is pinned, so scrolling drives one number, p (0 to 1).
-   As it runs, the photograph draws back into a tall arched window standing on the pale ground, closing in on
-   the face; the name appears over the window, as over a hotel's door, and the window's double gold line is
-   drawn up around it. The page then carries on beneath.
-
-   On a phone the browser hides its bars once you scroll, and the screen grows. The pinned box is as tall as
-   that larger screen; the words are placed from the smaller one (--bar), so they are in view before the first scroll. */
+   The section is taller than the screen and its picture stays put while you scroll through it, like a camera
+   walking slowly up to the mirror: the photograph closes in on the bride's face (HERO.face in content.js),
+   the name sinks back into its line, and the scene dissolves into the next room (HERO.next) before the
+   page carries on over it. With reduced motion it is one still screen. */
 import { useEffect, useRef } from 'react';
-import { BOOKING, HERO } from '../content.js';
-import { S, clamp, easeInOut, onFrame, onLayout, onSize, reduced, scrollTo, span } from '../motion/engine.js';
-import { offer, today } from '../request.js';
-import { Button, Rise } from './ui.jsx';
+import { HERO } from '../content.js';
+import { S, clamp, easeInOut, easeOut, onFrame, onLayout, reduced, span } from '../motion/engine.js';
+import { cx } from './ui.jsx';
 
-/* where each cut of the photograph is anchored in its frame (object-position), as fractions */
-const ANCHOR = { wide: { x: .76, y: .3 }, tall: { x: .5, y: .5 } };
+/* where the face is on screen, as a fraction of the frame, for a picture laid over the frame like object-fit: cover */
+function facePoint(W, H, face) {
+  const drawnW = Math.max(W, H * face.shape), drawnH = drawnW / face.shape;
+  const x = (W - drawnW) / 2 + face.x * drawnW, y = (H - drawnH) / 2 + face.y * drawnH;
+  return { x: clamp(x / W), y: clamp(y / H) };
+}
 
 export default function Hero() {
-  const section = useRef(null), pin = useRef(null), photo = useRef(null), img = useRef(null), shade = useRef(null), words = useRef(null), sign = useRef(null), date = useRef(null);
+  const section = useRef(null), a = useRef(null), b = useRef(null), words = useRef(null), shade = useRef(null);
 
   useEffect(() => {
-    const box = pin.current, picture = img.current;
-    let run = 1, was = -1;
-    let ax = 0, at = 0, aw = 0, tx = 0, ty = 0;   // the arched window: its left, top and width; and how far the photograph moves to centre the face in it
-    picture.decode?.().catch(() => {});
-
-    const offSize = onSize(({ W }) => {
-      const PH = box.offsetHeight, upright = matchMedia('(orientation: portrait)').matches;
-      const ah = Math.round(PH * (upright ? .7 : .76));
-      aw = Math.round(Math.min(ah * (upright ? .78 : .7), W * (upright ? .8 : .38)));
-      at = PH - ah; ax = (W - aw) / 2;
-      box.style.setProperty('--ax', ax + 'px'); box.style.setProperty('--at', at + 'px'); box.style.setProperty('--aw', aw + 'px');
-
-      // where the face is while the photograph fills the screen, and so how far it has to travel
-      const cut = upright ? 'tall' : 'wide', face = HERO.face[cut], anchor = ANCHOR[cut];
-      const rw = Math.max(W, PH * face.shape), rh = rw / face.shape;
-      const ox = (W - rw) * anchor.x, oy = (PH - rh) * anchor.y;
-      const fx = ox + face.x * rw, fy = oy + face.y * rh, grow = 1.05;
-      // never so far that the photograph's own edge would show inside the window
-      tx = clamp(W / 2 - fx, ax + aw - fx - (ox + rw - fx) * grow, ax - fx + (fx - ox) * grow);
-      ty = clamp(at + ah * .36 - fy, PH - fy - (oy + rh - fy) * grow, at - fy + (fy - oy) * grow);
-      picture.style.transformOrigin = `${fx.toFixed(1)}px ${fy.toFixed(1)}px`;
+    let top = 0, room = 1, was = -1;
+    const offLayout = onLayout(({ W, H }) => {
+      const el = section.current;
+      top = el.offsetTop;
+      S.heroH = el.offsetHeight;
+      room = Math.max(1, S.heroH - H);
+      const face = facePoint(W, H, W / H >= 1 ? HERO.face.wide : HERO.face.tall);
+      a.current.style.transformOrigin = `${(face.x * 100).toFixed(1)}% ${(face.y * 100).toFixed(1)}%`;
       was = -1;
     });
-    const offLayout = onLayout(() => {
-      S.heroH = section.current.offsetHeight;
-      run = Math.max(1, S.heroH - box.offsetHeight);
-    });
-
-    const offFrame = onFrame(({ scrollY, W }) => {
-      const p = clamp(scrollY / run);
-      const t = reduced ? 0 : easeInOut(span(p, .03, .88));
-      // the bar at the top reads this: over the photograph, then over the pale ground around the window
-      S.over = scrollY >= S.heroH - 70 ? null : t < .2 ? 'ink' : 'powder';
-      if (p === was) return;
+    const offFrame = reduced ? () => {} : onFrame(({ scrollY }) => {
+      const p = clamp((scrollY - top) / room);
+      if (Math.abs(p - was) < .0005) return;
       was = p;
-      const inset = ax * t, r = (W - 2 * inset) / 2 * t * t;
-      photo.current.style.clipPath = t <= 0 ? '' : `inset(${(at * t).toFixed(1)}px ${inset.toFixed(1)}px 0 ${inset.toFixed(1)}px round ${r.toFixed(1)}px ${r.toFixed(1)}px 0 0)`;
-      picture.style.transform = t <= 0 ? '' : `translate3d(${(tx * t).toFixed(1)}px,${(ty * t).toFixed(1)}px,0) scale(${(1 + .05 * t).toFixed(4)})`;
-      shade.current.style.opacity = (1 - span(p, 0, .5)).toFixed(3);
-      const out = span(p, .02, .24);
-      words.current.style.opacity = (1 - out).toFixed(3);
-      words.current.style.transform = `translate3d(0,${(-out * 90).toFixed(1)}px,0)`;
-      words.current.style.visibility = out >= 1 ? 'hidden' : '';
-      box.style.setProperty('--key', span(p, .78, 1).toFixed(3));
-      const up = easeInOut(span(p, .42, .9));
-      sign.current.style.opacity = up.toFixed(3);
-      sign.current.style.transform = `translate3d(0,${((1 - up) * 26).toFixed(1)}px,0)`;
+      const push = easeInOut(span(p, 0, .78));
+      a.current.style.transform = `scale(${(1 + push * .95).toFixed(4)})`;
+      a.current.style.opacity = (1 - span(p, .5, .8)).toFixed(3);
+      const into = span(p, .48, .82);
+      b.current.style.opacity = into.toFixed(3);
+      b.current.style.transform = `scale(${(1.32 - easeOut(span(p, .48, 1)) * .3).toFixed(4)})`;
+      const sink = span(p, 0, .24);
+      words.current.style.setProperty('--sink', sink.toFixed(3));
+      words.current.style.opacity = (1 - span(p, .1, .3)).toFixed(3);
+      shade.current.style.opacity = (1 - span(p, .05, .3) * .55).toFixed(3);
     });
-
-    // no dates in the past. Set here because "today" is the visitor's, known only in the browser
-    if (date.current) date.current.min = today();
-
-    return () => { offSize(); offLayout(); offFrame(); S.over = null; };
+    return () => { offLayout(); offFrame(); };
   }, []);
 
-  /* the bar: carry the choice down to the booking form, and go there */
-  const ask = e => {
-    e.preventDefault();
-    const f = e.currentTarget.elements;
-    offer({ occasion: f.occasion.value, date: f.date.value });
-    scrollTo(document.getElementById('book'));
-  };
-
   return (
-    <section ref={section} className="hero on-powder relative h-[210vh] max-desk:h-[190vh] motion-reduce:h-screen!" data-ground="powder" aria-label="Introduction">
-      <div ref={pin} className="hero-pin on-powder solid">
-        {/* the name over the door, as on a hotel's front: it is behind the photograph until the photograph draws back */}
-        <div ref={sign} className="hero-sign" aria-hidden="true">
-          <b>AISHA</b>
-          <span>Makeover</span>
+    <section ref={section} className="hero relative h-[250vh] max-desk:h-[220vh] motion-reduce:h-[100svh]!" data-bar="photo" aria-label="Aisha Makeover">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#1a120c]">
+        <div ref={a} className="hero-layer absolute inset-0 will-change-transform">
+          <picture>
+            <source media="(orientation: portrait)" srcSet={HERO.photo.tall} />
+            <img
+              className="size-full object-cover"
+              src={HERO.photo.mid}
+              srcSet={`${HERO.photo.mid} 1600w, ${HERO.photo.wide} 2400w`}
+              sizes="max(100vw, 177.78vh)"
+              alt="A bride in deep red velvet and a gold-embroidered veil, seen in a dressing-table mirror, as the artist draws her eyeliner."
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
         </div>
-        <div ref={photo} className="hero-photo">
-          <div className="hero-settle ph" data-tone="hero">
-            <picture>
-              <source media="(orientation: portrait)" srcSet={HERO.photo.tall} />
-              <img
-                ref={img}
-                src={HERO.photo.wide}
-                srcSet={`${HERO.photo.mid} 1600w, ${HERO.photo.wide} 2400w`}
-                sizes="max(100vw, 177.78vh)"
-                alt=""
-                decoding="async"
-                className="object-[76%_30%] portrait:object-center"
-              />
-            </picture>
-          </div>
-          <div ref={shade} className="hero-shade" aria-hidden="true" />
+        <div ref={b} className="hero-layer absolute inset-0 opacity-0 will-change-transform" aria-hidden="true">
+          <picture>
+            <source media="(orientation: portrait)" srcSet={HERO.next.tall} />
+            <img className="size-full object-cover" src={HERO.next.wide} alt="" loading="lazy" decoding="async" />
+          </picture>
         </div>
-        <div className="hero-key" aria-hidden="true" />
+        <div ref={shade} className="hero-shade pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        {/* the words stay clear of a phone's browser bar (--bar), whether or not it is showing */}
-        <div
-          ref={words}
-          className="hero-words in-ink absolute inset-x-0 bottom-[calc(clamp(26px,5vh,54px)+var(--bar))] px-(--gutter) max-desk:text-center"
-        >
-          <Rise
-            as="h1"
-            hold
-            text={HERO.tagline}
-            className="display max-w-[11.5ch] text-[length:clamp(44px,6.1vw,112px)] leading-[.98] text-cream italic max-desk:mx-auto max-desk:max-w-[10ch] max-desk:text-[length:clamp(42px,12.4vw,68px)] short:max-w-none short:text-[length:clamp(30px,11svh,46px)]"
-          >
-            <span className="sr-only">Aisha Makeover. </span>
-          </Rise>
-          <p className="hero-late mt-[clamp(14px,2.4vh,26px)] max-w-[34ch] text-[length:clamp(17px,1.3vw,22px)] text-bone [--wait:1.1s] max-desk:mx-auto max-desk:max-w-[24ch] max-desk:text-balance short:max-w-none">
-            {HERO.line}
-          </p>
-
-          {/* a computer: ask for a date from here, as you would for a room */}
-          <form className="resbar hero-late mt-[clamp(22px,4vh,40px)] w-[min(700px,58vw)] [--wait:1.4s] max-desk:hidden" onSubmit={ask}>
-            <label>
-              <span>Occasion</span>
-              <select name="occasion" defaultValue="">
-                <option value="">Choose one</option>
-                {BOOKING.occasions.map(occasion => <option key={occasion}>{occasion}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Date</span>
-              <input ref={date} type="date" name="date" />
-            </label>
-            <Button fill type="submit">Request a date</Button>
-          </form>
-          {/* a phone: one button */}
-          <Button href="#book" className="hero-late mt-[clamp(18px,3svh,28px)] hidden bg-ink/40 [--wait:1.4s] max-desk:inline-flex short:mt-3 short:py-3">Request a date</Button>
-
-          <div className="hero-late pointer-events-none absolute right-(--gutter) bottom-0 flex flex-col items-center gap-3 text-bone caps text-[11px] [--wait:1.8s] max-desk:hidden" aria-hidden="true">
-            <span className="[writing-mode:vertical-rl]">Scroll</span>
-            <i className="h-14 w-px animate-cue bg-gold motion-reduce:animate-none" />
+        <div ref={words} className="hero-words absolute inset-x-0 bottom-0 px-[clamp(18px,3.3vw,48px)] pb-[clamp(26px,5vh,56px)] text-[#f7efe4]">
+          <p className="hero-eyebrow display text-[length:clamp(19px,1.8vw,28px)] italic">{HERO.tagline}</p>
+          <h1 className="hero-title display mt-[clamp(4px,1vh,12px)] text-[length:clamp(64px,12.4vw,210px)] leading-[.94] tracking-[-.035em]">
+            {/* each word: its line (the mask), the part that sinks as you scroll, the part that rises when the curtain lifts */}
+            <span className="line"><span className="sink"><span className="wi" style={{ '--l': 0 }}>Aisha</span></span></span>{' '}
+            <span className="line"><span className="sink"><span className="wi" style={{ '--l': 1 }}>Makeover</span></span></span>
+          </h1>
+          <div className="hero-foot mt-[clamp(18px,3vh,30px)] flex items-end justify-between gap-6">
+            <p className="max-w-[30ch] text-[length:clamp(16px,1.25vw,19px)] leading-[1.45]">{HERO.line}</p>
+            <p className={cx('cue flex items-center gap-4 text-[14px] max-desk:hidden')} aria-hidden="true">
+              Scroll to begin <i className="cue-line block h-10 w-px bg-current/40" />
+            </p>
           </div>
         </div>
-
       </div>
     </section>
   );
