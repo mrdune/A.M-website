@@ -2,10 +2,10 @@
    scroll and pointer motion in motion/engine.js, which each section plugs into. */
 import { useEffect } from 'react';
 import { start } from './motion/engine.js';
-import Loader from './components/Loader.jsx';
-import Cursor from './components/Cursor.jsx';
+import Intro from './components/Intro.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
+import Artist from './components/Artist.jsx';
 import Services from './components/Services.jsx';
 import Bridal from './components/Bridal.jsx';
 import Photoshoot from './components/Photoshoot.jsx';
@@ -21,11 +21,11 @@ export default function App() {
 
   return (
     <>
-      <Loader />
-      <Cursor />
+      <Intro />
       <Nav />
       <main id="top" className="overflow-x-clip">
         <Hero />
+        <Artist />
         <Services />
         <Bridal />
         <Photoshoot />

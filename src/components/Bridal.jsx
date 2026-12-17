@@ -1,115 +1,155 @@
-/* Bridal: a walk through the wedding week.
+/* 03, bridal: the five looks of a wedding as one continuous scene.
 
-   Without script, on phones and with reduced motion this is a heading and a row of looks you swipe.
-   On larger screens the section is pinned (it gets the class is-pinned, which the pinned: classes
-   below answer to) and scrolling down walks the row sideways, with a gold line keeping your place.
-   On a phone the same line sits under the row and fills as you swipe (is-swipe, and the swipe: classes).
-   On a phone held sideways each look is a picture with its words beside it, so one fits the screen (short:).
-   The largest phones are pinned when held that way, and walk the same sideways cards. */
+   A short heading on the paper, then the section holds the screen while you scroll: each look fills it,
+   moving slowly back as the next dissolves over it. A frosted card at the foot names the look, and a frosted
+   bar at the top shows where you are in the five. "All photographs" opens every picture at once.
+
+   Without script, or with reduced motion, the five looks simply follow one another down the page. */
 import { useEffect, useRef, useState } from 'react';
-import { BRIDAL } from '../content.js';
-import { S, clamp, docTop, lerp, onFrame, onLayout, onSize, reduced } from '../motion/engine.js';
-import { Button, Chapter, LEDE, Photo, cx } from './ui.jsx';
+import { BRIDAL, SHOOT } from '../content.js';
+import { S, clamp, onFrame, onLayout, reduced } from '../motion/engine.js';
+import { Arrow, Fade, Label, Photo, Pill, Rise, SECTION, TITLE, cx } from './ui.jsx';
+
+const LOOKS = BRIDAL.looks;
+const N = LOOKS.length;
+const STEP = 85;   // screens of scroll per look, in hundredths
 
 export default function Bridal() {
-  const section = useRef(null), track = useRef(null), looks = useRef(null), bar = useRef(null);
-  /* The looks further along the row are out of sight until you walk or swipe to them, so the browser
-     would leave their pictures until then. Instead all five are fetched once the section is a few screens away. */
-  const [near, setNear] = useState(false);
+  const track = useRef(null), slides = useRef([]), shots = useRef([]), cards = useRef([]), bars = useRef([]), tabs = useRef([]);
+  const [gallery, setGallery] = useState(false);
 
   useEffect(() => {
-    const el = section.current, row = track.current, strip = looks.current;
-    let pinned = false, swipe = false, span = 1, run = 1, top = 0, x = 0;
-
-    const offSize = onSize(({ W, H }) => {
-      pinned = W > 900 && !reduced;
-      swipe = W <= 900;
-      el.classList.toggle('is-pinned', pinned);
-      el.classList.toggle('is-swipe', swipe);
-      if (!pinned) { el.style.height = ''; row.style.transform = ''; return; }
-      span = Math.max(1, row.scrollWidth - W);    // how far the row has to travel
-      el.style.height = (span + H) + 'px';        // and so how tall the section is: one pixel down is one pixel across
+    if (reduced) return;
+    let top = 0, room = 1, was = -1, current = -1;
+    const offLayout = onLayout(({ H }) => {
+      top = track.current.offsetTop;
+      room = Math.max(1, track.current.offsetHeight - H);
+      was = -1;
     });
-    /* the row you swipe: how far along it is, for the line under it */
-    const place = () => { if (swipe) bar.current.style.setProperty('--bp', clamp(strip.scrollLeft / run).toFixed(4)); };
-    const offLayout = onLayout(() => { top = docTop(el); run = Math.max(1, strip.scrollWidth - strip.clientWidth); place(); });
-    strip.addEventListener('scroll', place, { passive: true });
-    const offNear = onFrame(({ scrollY, H }) => { if (top - scrollY > H * 3) return; offNear(); setNear(true); });
-    const offFrame = onFrame(({ scrollY }) => {
-      if (!pinned) return;
-      const target = clamp((scrollY - top) / span) * span;
-      x = Math.abs(target - x) < .2 ? target : lerp(x, target, .12);
-      row.style.transform = `translate3d(${-x.toFixed(1)}px,0,0)`;
-      bar.current.style.setProperty('--bp', (x / span).toFixed(4));
+    const offFrame = onFrame(({ scrollY, H }) => {
+      const p = clamp((scrollY - top) / room);
+      if (Math.abs(p - was) < .0004 || scrollY < top - H * 1.2 || scrollY > top + room + H) return;
+      was = p;
+      const t = p * N;
+      for (let k = 0; k < N; k++) {
+        const into = k === 0 ? 1 : clamp((t - k + .32) / .32);
+        const life = clamp((t - k + .32) / 1.6);
+        slides.current[k].style.opacity = into.toFixed(3);
+        slides.current[k].style.visibility = into > 0 ? 'visible' : 'hidden';
+        shots.current[k].style.transform = `scale(${(1.14 - life * .14).toFixed(4)})`;
+        const show = Math.min(k === 0 ? 1 : clamp((t - k + .12) / .14), k === N - 1 ? 1 : 1 - clamp((t - k - .82) / .12));
+        const card = cards.current[k];
+        card.style.opacity = show.toFixed(3);
+        card.style.transform = `translate3d(0,${((1 - show) * 18).toFixed(1)}px,0)`;
+        card.style.visibility = show > 0 ? 'visible' : 'hidden';
+        bars.current[k].style.transform = `scaleX(${clamp(t - k).toFixed(3)})`;
+      }
+      const now = Math.min(N - 1, Math.floor(t));
+      if (now !== current) {
+        current = now;
+        tabs.current.forEach((tab, k) => tab.classList.toggle('is-on', k === now));
+      }
     });
-
-    // keyboard: bring a focused item in the row into view by scrolling the page to where it sits
-    const reveal = e => {
-      if (!pinned || !e.target.matches(':focus-visible')) return;
-      const left = e.target.getBoundingClientRect().left + x;
-      window.scrollTo({ top: top + clamp((left - S.W * .35) / span) * span });
-    };
-    row.addEventListener('focusin', reveal);
-
-    return () => { offSize(); offLayout(); offNear(); offFrame(); row.removeEventListener('focusin', reveal); strip.removeEventListener('scroll', place); };
+    return () => { offLayout(); offFrame(); };
   }, []);
 
   return (
-    <section
-      ref={section}
-      id="bridal"
-      className="bridal relative bg-[linear-gradient(var(--color-ink),#0d0a08_20%,#0d0a08_80%,var(--color-ink))]"
-      aria-labelledby="bridal-title"
-    >
-      <div className="pt-[clamp(90px,14vh,160px)] pb-[clamp(50px,8vh,100px)] pinned:sticky pinned:top-0 pinned:flex pinned:h-svh pinned:items-center pinned:overflow-clip pinned:p-0">
-        <div ref={track} className="pinned:flex pinned:flex-none pinned:items-center pinned:gap-[clamp(48px,7vw,130px)] pinned:px-(--gutter) pinned:will-change-transform">
-          <div className="px-(--gutter) pinned:w-[min(86vw,560px)] pinned:flex-none pinned:px-0">
-            <Chapter id="bridal-title" className="text-[length:clamp(68px,12.5vw,230px)] leading-[.9] tracking-[-.025em]">Bridal</Chapter>
-            <p className={cx(LEDE, 'mt-[.6em] max-w-[26ch]')}>{BRIDAL.lede}</p>
-            <p className="mt-[2em] flex items-center gap-4 font-caps text-[11px] tracking-[.28em] text-mute uppercase after:h-px after:w-[70px] after:bg-gold max-desk:after:w-auto max-desk:after:max-w-[70px] max-desk:after:flex-1" aria-hidden="true">
-              <span className="hidden pinned:inline">Keep scrolling through the week</span>
-              <span className="pinned:hidden">Swipe through the week</span>
-            </p>
+    <section id="bridal" aria-labelledby="bridal-title">
+      <div className="paper" data-bar="paper">
+        <div className={cx(SECTION, 'grid grid-cols-[1fr_1fr] items-end gap-x-[clamp(40px,7vw,120px)] gap-y-8 pt-0 pb-[clamp(56px,10vh,110px)] max-desk:grid-cols-[1fr]')}>
+          <div>
+            <Label num="03">Bridal</Label>
+            <Rise as="h2" id="bridal-title" text="Haldi to reception." className={cx(TITLE, 'mt-[clamp(22px,3.4vh,36px)]')} />
           </div>
-
-          {/* overscroll: a swipe past either end of the row stays in the row, and is not taken as "go back a page" */}
-          <div
-            ref={looks}
-            className={cx(
-              'bridal-looks flex snap-x snap-mandatory items-start gap-[clamp(28px,4vw,64px)] overflow-x-auto px-(--gutter) pt-11 pb-[30px]',
-              '[scrollbar-width:none] *:flex-none *:snap-center [&::-webkit-scrollbar]:hidden max-desk:overscroll-x-contain',
-              'pinned:flex-none pinned:snap-none pinned:items-center pinned:gap-[clamp(48px,7vw,130px)] pinned:overflow-visible pinned:p-0',
-            )}
-          >
-            {BRIDAL.looks.map((look, i) => (
-              <article
-                key={look.name}
-                className={cx(
-                  'look group w-[min(72vw,340px)] pinned:w-[clamp(220px,min(24vw,34vh),400px)]',
-                  'short:grid short:w-auto short:grid-cols-[auto_15em] short:gap-x-7',
-                  i % 2 ? 'pinned:translate-y-[7vh]' : 'pinned:-translate-y-[5vh]',   // alternate high and low along the walk
-                )}
-              >
-                {/* the picture draws a little closer inside its frame while the pointer is over the look */}
-                <Photo cut tone={look.tone} label={look.label} src={look.photo} alt={look.alt} eager={near} className="aspect-[3/4.1] h-auto group-hover:*:[transform:scale(1.045)] short:row-span-2 short:w-[min(30vw,52.7svh)] pinned:short:w-[44svh]" />
-                <h3 className="mt-[30px] text-[length:clamp(34px,3vw,52px)] leading-[1.1] font-normal text-champagne italic short:mt-0 short:self-end">{look.name}</h3>
-                <p className="mt-2 max-w-[30ch] text-[length:clamp(17px,1.15vw,20px)] leading-[1.45] text-mute short:self-start">{look.copy}</p>
-              </article>
-            ))}
-            <div className="bridal-end grid w-[min(78vw,460px)] justify-items-start gap-[30px] self-center max-desk:w-[min(86vw,460px)]">
-              <p className="text-[length:clamp(24px,2.1vw,36px)] leading-[1.25] font-light">{BRIDAL.end}</p>
-              {/* on the narrowest phones the label takes two lines: they are centred and even */}
-              <Button href="#book" className="max-desk:px-6 max-desk:text-center max-desk:text-balance">{BRIDAL.cta}</Button>
-            </div>
-          </div>
-        </div>
-
-        {/* where you are in the week: a line that fills, with a diamond at its tip */}
-        <div ref={bar} className="absolute inset-x-(--gutter) bottom-[clamp(26px,5vh,52px)] hidden h-px bg-gold/18 pinned:block swipe:block" aria-hidden="true">
-          <i className="absolute inset-0 origin-left bg-gold" style={{ transform: 'scaleX(var(--bp, 0))' }} />
-          <i className="absolute -top-1 size-[9px] rotate-45 bg-champagne" style={{ left: 'calc(var(--bp, 0) * 100% - 4px)' }} />
+          <Fade as="p" className="max-w-[40ch] text-[length:clamp(18px,1.45vw,23px)] leading-[1.5] text-soft" wait={120}>{BRIDAL.lede}</Fade>
         </div>
       </div>
+
+      <div ref={track} className="tour relative" data-bar="photo" style={{ '--looks': N, '--step': STEP }}>
+        <div className="tour-stage">
+          {LOOKS.map((look, k) => (
+            <article key={look.name} ref={el => { slides.current[k] = el; }} className="slide" aria-label={look.label}>
+              <div className="slide-shot" ref={el => { shots.current[k] = el; }}>
+                <Photo tone={look.tone} src={look.wide} tall={look.tall} alt={look.alt} className="size-full" />
+              </div>
+              <div className="slide-shade" aria-hidden="true" />
+              <div ref={el => { cards.current[k] = el; }} className="slide-card glass">
+                <p className="display text-[length:clamp(17px,1.3vw,21px)] italic opacity-85">{look.label}</p>
+                <h3 className="display mt-1 text-[length:clamp(40px,4.2vw,68px)] leading-[1.02]">{look.name}</h3>
+                <p className="mt-3 max-w-[42ch] text-[length:clamp(15.5px,1.15vw,18px)] leading-[1.5] opacity-90">{look.copy}</p>
+              </div>
+            </article>
+          ))}
+
+          {/* where you are in the five */}
+          <div className="tour-chip glass" aria-hidden="true">
+            <p className="flex items-center gap-3.5 text-[13.5px]"><span>03</span><i className="block h-px w-7 bg-current/50" /><span>Bridal</span></p>
+            <ol className="mt-3 grid grid-cols-5 gap-2">
+              {LOOKS.map((look, k) => (
+                <li key={look.name} ref={el => { tabs.current[k] = el; }} className={cx('tab', k === 0 && 'is-on')}>
+                  <span className="tab-bar"><i ref={el => { bars.current[k] = el; }} /></span>
+                  <span className="tab-name">{look.name}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <Pill kind="glass" className="tour-all" onClick={() => setGallery(true)}>
+            <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg>
+            All photographs
+          </Pill>
+        </div>
+      </div>
+
+      <div className="paper" data-bar="paper">
+        <Fade className="measure flex items-center justify-between gap-8 border-b border-line py-[clamp(36px,6vh,60px)] max-desk:flex-col max-desk:items-start">
+          <p className="display max-w-[30ch] text-[length:clamp(22px,1.9vw,30px)] leading-[1.25]">{BRIDAL.end}</p>
+          <Pill href="#book" kind="fill">{BRIDAL.cta}<Arrow className="size-4" /></Pill>
+        </Fade>
+      </div>
+
+      <Gallery open={gallery} onClose={() => setGallery(false)} />
     </section>
+  );
+}
+
+/* Every photograph at once, in a sheet over the page. */
+function Gallery({ open, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (open && !el.open) { el.showModal(); S.menuOpen = true; document.body.classList.add('menu-open'); }
+    if (!open && el.open) el.close();
+  }, [open]);
+  useEffect(() => {
+    const el = ref.current;
+    const closed = () => { S.menuOpen = false; document.body.classList.remove('menu-open'); onClose(); };
+    el.addEventListener('close', closed);
+    return () => el.removeEventListener('close', closed);
+  }, [onClose]);
+
+  const all = [
+    ...LOOKS.map(l => ({ src: l.photo, alt: l.alt, label: l.label, tone: l.tone })),
+    ...SHOOT.shots.map(s => ({ src: s.photo, alt: s.alt, label: s.label, tone: s.tone })),
+  ];
+  return (
+    <dialog ref={ref} className="gallery" data-lenis-prevent aria-label="All photographs" onClick={e => { if (e.target === ref.current) onClose(); }}>
+      <div className="measure py-[clamp(24px,5vh,56px)]">
+        <div className="flex items-center justify-between">
+          <p className="display text-[length:clamp(26px,2.4vw,40px)]">All photographs</p>
+          <Pill kind="line" onClick={onClose} autoFocus>Close</Pill>
+        </div>
+        <ul className="mt-8 columns-3 gap-4 max-desk:columns-2">
+          {all.map(p => (
+            <li key={p.src} className="mb-4 break-inside-avoid">
+              <figure>
+                {open && <Photo tone={p.tone} src={p.src} alt={p.alt} eager className="overflow-hidden rounded-[20px]" sizes="33vw" />}
+                <figcaption className="mt-2 text-[14px] opacity-70">{p.label}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </dialog>
   );
 }
